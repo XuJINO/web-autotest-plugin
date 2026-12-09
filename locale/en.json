@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Web/H5 test cases",
+    "description": "Create, validate, and run Web and H5 UI test cases inside DSH. Generates case YAML that matches the bundled contract, runs a three-layer validation (syntax, structure, step parameters), then executes the case in a CDP browser with one screenshot per step. Offline by default: step keywords and starter parameters come from a bundled snapshot, so no gateway or login is needed. Web and H5 only. It writes local files only and never writes to an external platform. Running a case needs WEBUI_CDP_ENDPOINT under env in cordis.patch.yml."
+  }
+}

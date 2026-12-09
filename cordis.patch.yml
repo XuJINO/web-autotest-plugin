@@ -1,0 +1,35 @@
+# web-autotest-plugin 的 dsh 接入层。
+#
+# 这是仓库自带的 bundle patch：`dsh.bundle.patch` 指向本文件，用
+# `plugin_manager` 的 `install_bundle`（或 **Plugins** > **Add plugin**）安装本目录后生效。
+#
+# 两行都是 insert，不覆盖任何既有行：
+#   - skill-web-autotest：再挂一个本地技能提供者，只扫本仓库的 skills/ 目录，
+#     includeDefaultRoots: false 表示不重复扫描项目/用户技能根。
+#   - mcp-web-autotest：stdio 接入 build/index.js，工具名会变成
+#     mcp__web-autotest__<tool>。
+#
+# 注意：args 里的绝对路径指向本仓库的构建产物。仓库搬家后要同步改这一行，
+# 并重新执行 npm run build。
+- insert:
+    - id: skill-web-autotest
+      name: "@deepseek-ai/dsh-skill-filesystem"
+      config:
+        providerName: web-autotest
+        includeDefaultRoots: false
+        customSkillDirs:
+          - D:/github/web-autotest-plugin/skills
+
+    - id: mcp-web-autotest
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: web-autotest
+        transport: stdio
+        command: node
+        args:
+          - D:/github/web-autotest-plugin/build/index.js
+        # 执行用例时才需要；不配置时 run_web_case 会明确报 cdp_endpoint_missing。
+        # 改完这里需要在 Plugins 里把插件禁用再启用（或重启 dsh）才会重新读取。
+        # env:
+        #   WEBUI_CDP_ENDPOINT: http://127.0.0.1:9222
+        failOnStartupError: true

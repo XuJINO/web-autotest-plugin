@@ -1,84 +1,116 @@
 # 在 DeepSeek Harness（dsh）里接入
 
-本目录给出 dsh 侧的接入方式：技能通过 `skill-filesystem` 的 `customSkillDirs` 加载，MCP 通过 stdio 传输接入。
+本仓库本身就是一个 dsh bundle：`package.json` 的 `dsh.bundle.patch` 指向根目录的
+`cordis.patch.yml`。安装后它会注册**一个技能提供者**和**一个 MCP 服务**。
 
-## 1. 前置
-
-- Node.js 22.13+（本插件用到内置 `fetch` 与全局 `WebSocket`）
-- dsh 已安装：`npm install -g @deepseek-ai/dsh@latest`
-
-先构建本插件：
+## 1. 前置：先构建
 
 ```powershell
-cd web-autotest-plugin
 npm install
 npm run build
+npm test
 ```
 
-构建产物在 `build/index.js`，MCP 入口就是它。
+MCP 入口是构建产物 `build/index.js`，没有它就装不上（`failOnStartupError: true` 会直接报错）。
 
-## 2. 接入技能
+需要 Node.js 22.13+（用到内置 `fetch` 和全局 `WebSocket`）。
 
-dsh 通过 `skill-filesystem` 插件的 `customSkillDirs` 加载技能目录。把本仓库的 `skills` 目录加进去即可：
+## 2. 安装
 
-```yaml
-# cordis.patch.yml 片段
-skill-filesystem:
-  customSkillDirs:
-    - D:/path/to/web-autotest-plugin/skills
-  scanDefaultDirs: false
+推荐用 `plugin_manager`（模型侧）或 **Plugins** > **Add plugin**（界面）安装本目录：
+
+```text
+target: D:\github\web-autotest-plugin
 ```
 
-加载后会话里应能看到 `web-case` 这个技能。
+也可以让 dsh 里的 agent 执行：
 
-> 不要把技能目录软链到工作区的 `.dsh/skills` 或 `.agents/skills`：dsh 取消选择技能后会残留，官方推荐用 `customSkillDirs` 直接指定真实目录。
-
-## 3. 接入 MCP
-
-```yaml
-# cordis.patch.yml 片段
-mcp-servers:
-  web-autotest:
-    transport: stdio
-    command: node
-    args:
-      - D:/path/to/web-autotest-plugin/build/index.js
-    env:
-      # 可选：不配也能用，默认读随包 fixtures/operator-config.json
-      WEBUI_GATEWAY_BASE_URL: ''
-      WEBUI_GATEWAY_TOKEN: ''
-      # 执行用例时的浏览器调试端点（不执行用例可以不配）
-      WEBUI_CDP_ENDPOINT: 'http://127.0.0.1:9222'
+```text
+plugin_manager action=install_bundle target=D:\github\web-autotest-plugin
 ```
 
-接入后应能发现 6 个工具：
+安装会把本仓库链接进当前 profile 的 `node_modules`，并把 bundle 加进 profile 的
+`package.json`。**不要手写 profile 的 `package.json` 或 `cordis.patch.yml`**，
+那两步由 `install_bundle` 完成。安装生效范围是整个 profile，重启后依然存在。
 
-| 工具 | 用途 |
+## 3. 安装后得到什么
+
+| 来源 | 名字 | 说明 |
+|---|---|---|
+| `skill-web-autotest` 行 | 技能 `web-case` | 独立的 `skill-filesystem` 提供者，`providerName: web-autotest`，只扫本仓库的 `skills/` |
+| `mcp-web-autotest` 行 | MCP 服务 `web-autotest` | stdio 启动 `build/index.js`，工具名带前缀 |
+
+6 个工具的实际名字是 `mcp__web-autotest__<tool>`：
+
+| 工具名 | 用途 |
 |---|---|
-| `get_web_yaml_contract` | 取 Web/H5 契约：步骤关键字、启动参数、模板 |
-| `validate_web_yaml` | 三层校验，返回 errors / warnings |
-| `emit_web_yaml` | 由步骤生成用例 YAML |
-| `list_web_step_keywords` | 列出该端可用步骤关键字 |
-| `check_browser_endpoint` | 检查 dsh 内置浏览器端点是否可用 |
-| `run_web_case` | 在 dsh 内置浏览器中执行用例并逐步截图 |
+| `mcp__web-autotest__get_web_yaml_contract` | 取 Web/H5 契约：步骤关键字、启动参数、模板 |
+| `mcp__web-autotest__validate_web_yaml` | 三层校验，返回 errors / warnings |
+| `mcp__web-autotest__emit_web_yaml` | 由步骤生成用例 YAML |
+| `mcp__web-autotest__list_web_step_keywords` | 列出该端可用步骤关键字 |
+| `mcp__web-autotest__check_browser_endpoint` | 检查浏览器调试端点是否可用 |
+| `mcp__web-autotest__run_web_case` | 在 CDP 浏览器中执行用例并逐步截图 |
 
-## 4. 环境变量一览
+## 4. 环境变量
 
 | 变量 | 必填 | 说明 |
 |---|---|---|
 | `WEBUI_CDP_ENDPOINT` | 执行用例时必填 | 浏览器调试端点，`http://host:port` 或 `ws://...` |
-| `WEBUI_GATEWAY_BASE_URL` | 否 | 内网网关地址；不配则用随包快照 |
+| `WEBUI_GATEWAY_BASE_URL` | 否 | 自建网关地址；不配则用随包快照 |
 | `WEBUI_GATEWAY_TOKEN` | 否 | 网关 Bearer token |
-| `WEBUI_OPERATOR_CONFIG_FILE` | 否 | 直接指定一份 operator/config 返回体 |
+| `WEBUI_OPERATOR_CONFIG_FILE` | 否 | 直接指定一份 operator/config 返回体（优先级最高） |
 | `WEBUI_OPERATOR_CONFIG_SOURCE` | 否 | 设为 `live` 时强制走网关而不是随包快照 |
-| `WEBUI_OPERATOR_CONFIG_FILE` | 否 | 与上游同名的 fixture 变量，优先级最高 |
 
-**没有配置网关时不会报错**：默认用随包的 `fixtures/operator-config.json`（44 个启动参数、20 个 Web 步骤关键字），校验与生成功能完整可用。只有执行用例需要 `WEBUI_CDP_ENDPOINT`。
+两个容易踩的点：
 
-## 5. 已验证
+- **`mcp-client` 会清洗子进程环境**：名字匹配 `/KEY|PASSWORD|SECRET|TOKEN/i` 的变量
+  （包括 `WEBUI_GATEWAY_TOKEN`）不会从父进程继承。要用 token 必须在
+  `cordis.patch.yml` 的 `env:` 里显式写一行。
+- 没有网关**不会报错**：默认读随包 `mcp-server/fixtures/operator-config.json`，
+  校验与生成功能完整可用。只有执行用例需要 `WEBUI_CDP_ENDPOINT`。
 
-- 6 个 MCP 工具均能被客户端发现
-- `list_web_step_keywords` 返回 20 个 Web 关键字，`source=fixture`
-- `emit_web_yaml` 生成的 YAML 不含 `owner`，含 `aiModelName`
-- `validate_web_yaml` 对生成的 YAML 返回 `valid: true`，无 errors / warnings
-- H5 契约返回 16 个启动参数、20 个关键字
+需要端点时，取消 `cordis.patch.yml` 里 `env:` 的注释并填上地址，然后重装
+（`install_bundle` 会重新读取 patch）。
+
+## 5. 不用 bundle 的手工接法
+
+如果只想改 profile、不想安装 bundle，可以手工往
+`%USERPROFILE%\.dsh\profiles\<profile>\cordis.patch.yml` 追加下面两段。
+注意当前 dsh 的 profile patch 是**顶层 YAML 数组**，不是以插件名为键的映射，
+也没有 `mcp-servers:` 这种顶层键：
+
+```yaml
+- insert:
+    - id: skill-web-autotest
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: web-autotest
+        includeDefaultRoots: false
+        customSkillDirs:
+          - D:/github/web-autotest-plugin/skills
+
+    - id: mcp-web-autotest
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: web-autotest
+        transport: stdio
+        command: node
+        args:
+          - D:/github/web-autotest-plugin/build/index.js
+        failOnStartupError: true
+```
+
+技能目录**不要**软链到工作区的 `.dsh/skills` 或 `.agents/skills`：dsh 取消选择技能后会残留。
+
+## 6. 已验证
+
+以下数字来自在本机 dsh 上的一次实测，不是估计：
+
+- `npm test` 11/11 通过：10 个单元测试 + 1 个真实 Chrome 端到端（3 步动作、3 张截图）
+- MCP stdio 握手后 `tools/list` 返回 6 个工具，逐个调用 12/12 检查通过
+- `list_web_step_keywords`：Web 与 H5 各 20 个关键字，`source=fixture`
+- `get_web_yaml_contract`：`web-v1` / `h5-v1`，各 17 个可写启动参数（含入口地址）
+- `emit_web_yaml` 生成的 YAML 不含 `owner`，含 `aiModelName`；`validate_web_yaml` 返回
+  `valid: true`，无 errors / warnings
+- 缺 `entry_url` 的用例被 `WEB_URL_REQUIRED` 拦下；Android 等非 Web 平台被拒绝
+- 没有配置端点时，`run_web_case` 明确返回 `cdp_endpoint_missing`，不会假成功

@@ -40,16 +40,25 @@ export function registerBrowserTools(server: McpServer): void {
     {
       title: '在 dsh 内置浏览器中执行 Web/H5 用例',
       description:
-        '把一份 Web/H5 用例 YAML 逐步在 dsh 内置浏览器（标准 CDP）里执行：navigate / click / aiTap / aiInput / aiAssert / aiExecuteScript / sleep，' +
-        '逐步截图并返回每步的实际结果。执行前应先用 validate_web_yaml 通过校验。' +
+        '把一份 Web/H5 用例 YAML 逐步在标准 CDP 浏览器（dsh 内置浏览器，或任何开了调试端口的 Chrome）里执行：' +
+        'navigate / click / aiTap / aiInput / aiAssert / ' +
+        'aiExecuteScript / aiScroll / aiQuery / sleep，逐步截图并返回每步的实际结果。执行前应先用 validate_web_yaml 通过校验。' +
+        '首个失败步骤后立即停止，不再执行后续步骤。' +
+        'navigate 只能停留在入口地址所在 origin，跨域跳转一律拒绝。' +
         '本工具只操作浏览器，不写任何平台数据。',
       inputSchema: {
         yaml: z.string().describe('完整用例 YAML 文本'),
-        artifactDir: z.string().optional().describe('截图输出目录；省略则不落盘'),
+        artifactDir: z
+          .string()
+          .optional()
+          .describe('截图输出目录；不传则不截图、不落盘，返回结果里也没有截图路径'),
         viewportWidth: z.number().int().optional(),
         viewportHeight: z.number().int().optional(),
         userAgent: z.string().optional(),
-        allowedOrigins: z.array(z.string()).optional().describe('允许访问的 origin 白名单；省略表示不限制'),
+        allowedOrigins: z
+          .array(z.string())
+          .optional()
+          .describe('入口地址的 origin 白名单；只校验用例入口，不能放行 navigate 的跨域跳转'),
       },
     },
     async (input) => {

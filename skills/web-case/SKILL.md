@@ -1,22 +1,38 @@
 ---
 name: web-case
-display-name: Web/H5 用例（离线版）
-description: 在 DeepSeek Harness 里创建、校验并执行 Web/H5 UI 自动化测试用例。用自然语言描述测试场景，生成符合平台 YAML 契约的候选用例，三层校验通过后交给 dsh 内置浏览器逐步执行并逐步截图。适用于「建一条 Web 用例」「这个用例能不能存」「在浏览器里跑一遍这个用例」这类请求。不依赖任何内网接口，也不需要登录。
+display-name: Web/H5 用例
+description: 在 DeepSeek Harness 里创建、校验并执行 Web/H5 UI 自动化用例：生成符合平台 YAML 契约的用例，三层校验通过后交由 CDP 浏览器逐步执行并截图。默认离线，不需要网关和登录。仅支持 Web 与 H5；执行前需配置 WEBUI_CDP_ENDPOINT。
 license: MIT
 ---
 
-# Web/H5 用例（离线版）
+# Web/H5 用例
 
-围绕 Web/H5 用例的一条完整链路：**说需求 → 生成 YAML → 校验 → 在 dsh 内置浏览器执行 → 看截图**。全程不需要内网、不需要登录、不需要填工号。
+围绕 Web/H5 用例的一条完整链路：**说需求 → 生成 YAML → 校验 → 在浏览器里执行 → 看截图**。默认离线，不需要网关和登录。
+
+## 0. 工具名
+
+本技能调用的都是 MCP 工具。下表左边是本文档的写法，右边是 dsh 工具列表里的真名：
+
+| 文档里的裸名 | dsh 里的真实工具名 |
+|---|---|
+| `get_web_yaml_contract` | `mcp__web-autotest__get_web_yaml_contract` |
+| `validate_web_yaml` | `mcp__web-autotest__validate_web_yaml` |
+| `emit_web_yaml` | `mcp__web-autotest__emit_web_yaml` |
+| `list_web_step_keywords` | `mcp__web-autotest__list_web_step_keywords` |
+| `check_browser_endpoint` | `mcp__web-autotest__check_browser_endpoint` |
+| `run_web_case` | `mcp__web-autotest__run_web_case` |
+
+前缀取自 `cordis.patch.yml` 里的 `serverName`，改了 `serverName` 前缀也会变。
+**按右列的真实名字调用。** 如果按前缀找不到，就在工具列表里按 `__<裸名>` 后缀搜，不要直接用裸名调用。
 
 ## 1. 这个技能能做什么
 
 | 你会说 | 会发生的动作 |
 |---|---|
 | 「建一条 Web 用例，打开首页后校验搜索结果至少一条」 | 生成候选 YAML → 校验 → 展示给你确认 |
-| 「这个用例能不能存进平台」 | 调 `validate_web_yaml`，返回 errors 与 warnings |
+| 「这个用例能不能通过校验」 | 调 `validate_web_yaml`，返回 errors 与 warnings |
 | 「这条用例有哪些步骤关键字能用」 | 调 `list_web_step_keywords` |
-| 「在浏览器里跑一遍这个用例」 | 调 `run_web_case`，交给 dsh 内置浏览器执行，逐步截图 |
+| 「在浏览器里跑一遍这个用例」 | 调 `run_web_case`，在 CDP 浏览器里执行，逐步截图 |
 | 「Web 用例的 YAML 长什么样」 | 调 `get_web_yaml_contract` 拿契约与模板 |
 
 **只处理 Web 和 H5。** Android / iOS / HarmonyOS 不在本插件范围内，调用时会明确拒绝，不会假装支持。
@@ -25,15 +41,15 @@ license: MIT
 
 处理「建一条用例」时按这个顺序走，不要跳步：
 
-1. **确认三件事**：入口 URL、要验证的目标平台（Web 还是 H5）、要校验什么结果。缺哪个就问哪个，不要自己编 URL。
+1. **确认三件事**：入口 URL、目标平台（Web 还是 H5）、要验证什么结果。缺哪个就问哪个，不要自己编 URL。
 2. **取契约**：调 `get_web_yaml_contract`，拿到该端可用的步骤关键字（`stepKeywords`）和可写启动参数（`startupParams`）。**只能从这里面选关键字**，不要凭印象写 `aiType`、`aiUpload` 这类不存在的名字。
 3. **生成**：调 `emit_web_yaml`，把步骤按关键字组织好。
 4. **校验**：调 `validate_web_yaml`。`errors` 非空就修，修完再校验，**不要带着 errors 交给用户说"已生成"**。
-5. **展示**：把 YAML 和校验结果贴给用户，问是否保存 / 是否要执行。
+5. **展示**：把 YAML 和校验结果贴给用户，问是否要**保存到本地文件**、是否要执行。本插件只写本地文件，不上传任何平台。
 
 用户要求执行时才进入第 6 步：
 
-6. **执行**：调 `run_web_case`，返回每步状态、实际值与截图路径。
+6. **执行**：调 `run_web_case`，返回每步状态与实际值；传了 `artifactDir` 才会逐步截图并给出截图路径。
 
 ## 3. 步骤与参数怎么写
 
@@ -69,10 +85,18 @@ meta:
 
 ## 5. 执行环境
 
-`run_web_case` 走标准 CDP，连接 dsh 内置浏览器。执行前先调 `check_browser_endpoint` 确认端点可用：
+`run_web_case` 走标准 CDP，连接 `WEBUI_CDP_ENDPOINT` 指向的浏览器（可以是 dsh 内置浏览器，也可以是任何开了调试端口的 Chrome）。执行前先调 `check_browser_endpoint`：
 
-- 返回 `ok: true`：可以直接执行。
-- 返回 `ok: false` 且 `code: cdp_endpoint_missing`：说明没配置端点。让用户设置 `WEBUI_CDP_ENDPOINT`（例如 `http://127.0.0.1:9222`），**不要自己去猜端口或启动浏览器**。
+- 返回 `ok: true` 且端点是 `http://`：确实探测到了浏览器版本，通常可以直接执行。
+- 返回 `ok: true` 但端点是 `ws://`：**只说明配了地址，没有做连通性探测**，真正能不能连上要看 `run_web_case` 的结果。
+- 返回 `ok: false` 且 `code: cdp_endpoint_missing`：没配置端点。让用户设置 `WEBUI_CDP_ENDPOINT`（例如 `http://127.0.0.1:9222`），**不要自己去猜端口或启动浏览器**。
+
+执行期的四条限制：
+
+1. **不传 `artifactDir` 就不截图**：返回结果里也不会有截图路径，只有每步状态与实际值。
+2. **`navigate` 不能跨域**：只能停留在用例入口地址所在的 origin，跳到别的域名一律报「禁止访问白名单外地址」。`allowedOrigins` 只校验入口 origin，不能放行跨域跳转。
+3. **首个失败步骤即停止**：后面的步骤不会继续执行，返回结果里只包含已执行的步骤。
+4. **`aiScroll` / `aiQuery` 是简化实现**：`aiScroll` 固定向下滚 500px，忽略方向/距离参数；`aiQuery` 只返回 `document.body.innerText` 前 500 字，不做结构化查询。复杂场景请用 `aiExecuteScript`。
 
 执行器当前支持的步骤：`navigate` / `click` / `aiTap` / `aiInput` / `aiAssert` / `aiExecuteScript` / `aiScroll` / `aiQuery` / `sleep`。遇到其它关键字会明确报「离线执行暂不支持」，而不是静默跳过。
 
@@ -80,7 +104,7 @@ meta:
 
 这个技能**不做**以下事情，被问到要直说不行：
 
-- 不写任何平台数据（不建项目、不存用例、不建任务、不触发巡检）——那些都要内网接口。
+- 不写任何平台数据（不建项目、不存用例、不建任务、不触发巡检）——那些都要内网接口。生成的 YAML 只能保存到本地。
 - 不查项目列表、应用包、云设备。
 - 不处理 Android / iOS / HarmonyOS 用例。
 - 不代替用户填真实账号密码、Cookie。
@@ -94,4 +118,5 @@ meta:
 | `WEB_URL_REQUIRED` | 缺 `webStarter.entry_url` 或不是合法 http(s) 地址。 |
 | `WEB_NATIVE_FIELD_FORBIDDEN` | Web/H5 用例里出现了 `package_name` / `meta.packageNames`，删掉。 |
 | `cdp_endpoint_missing` | 没配置浏览器端点，见第 5 节。 |
+| `禁止访问白名单外地址` | `navigate` 跳到了入口 origin 之外，见第 5 节第 2 条。 |
 | `element_not_found` | 执行期找不到元素，检查 `xpath` 是否与真实页面一致。 |

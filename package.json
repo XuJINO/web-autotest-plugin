@@ -3,15 +3,32 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Web/H5 用例能力的 dsh 插件：离线 YAML 契约校验、步骤/启动参数、结构评分，以及对接 dsh 内置浏览器的用例执行",
+  "description": "Web/H5 用例能力的 dsh 插件包：离线 YAML 契约校验、步骤/启动参数、结构评分，以及对接 CDP 浏览器的用例执行",
   "engines": { "node": ">=22.13.0" },
   "bin": {
     "web-autotest-mcp": "./build/index.js"
   },
-  "files": ["build", "fixtures", "skills"],
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "build",
+    "mcp-server/fixtures",
+    "skills",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",
+    "check:tests": "tsc -p tsconfig.test.json --noEmit",
     "start": "node build/index.js",
     "test": "tsx --test tests/*.test.ts"
   },

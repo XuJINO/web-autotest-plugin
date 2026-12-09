@@ -24,9 +24,20 @@ npm run build
 npm test
 ```
 
-接入 dsh 的配置见 [dsh/README.md](dsh/README.md)。
+本仓库本身就是 dsh bundle（`package.json` 的 `dsh.bundle.patch` 指向 `cordis.patch.yml`），
+构建完直接安装这个目录即可：
+
+```text
+plugin_manager action=install_bundle target=D:\github\web-autotest-plugin
+```
+
+或在 dsh 界面里 **Plugins** > **Add plugin** 选本目录。安装后得到技能 `web-case`
+和 6 个 `mcp__web-autotest__*` 工具。细节、手工接法和环境变量见 [dsh/README.md](dsh/README.md)。
 
 ## MCP 工具
+
+下表是工具的裸名。接进 dsh 后实际名字带服务前缀，例如
+`mcp__web-autotest__validate_web_yaml`。
 
 | 工具 | 用途 |
 |---|---|
@@ -48,10 +59,14 @@ npm test
 | 网关地址 | 全部读环境变量 | 不绑定任何固定地址 |
 | 平台范围 | 仅 Web/H5 | 按需求收窄 |
 | 浏览器 | 标准 CDP | 对接 dsh 内置浏览器 |
+| 接入方式 | 仓库即 bundle（`dsh.bundle.patch`） | 一条 `install_bundle` 装完技能 + MCP |
 
 ## 目录
 
 ```text
+cordis.patch.yml  bundle patch：插入技能提供者 + MCP 服务两行
+locale/           插件列表用的标题与描述（en / zh）
+icon.svg          插件图标
 mcp-server/
   src/lib/        纯本地逻辑（YAML 契约、校验、步骤、启动参数、结构评分）
   src/runtime/    运行时（配置加载、CDP 客户端、执行器）
@@ -74,6 +89,9 @@ tests/            单元测试 + 真实浏览器端到端测试
 | `WEBUI_GATEWAY_TOKEN` | 网关 Bearer token（可选） |
 | `WEBUI_OPERATOR_CONFIG_FILE` | 指定一份 operator/config 返回体 |
 | `WEBUI_OPERATOR_CONFIG_SOURCE` | 设为 `live` 强制走网关 |
+
+注意：通过 dsh 的 `mcp-client` 接入时，子进程环境里名字匹配 `/KEY|PASSWORD|SECRET|TOKEN/i`
+的变量会被清洗掉，`WEBUI_GATEWAY_TOKEN` 也在其中，必须写进 `cordis.patch.yml` 的 `env:`。
 
 ## 已知限制
 

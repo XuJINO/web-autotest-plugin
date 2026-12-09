@@ -41,8 +41,14 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(PAGE);
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const port = server.address().port;
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', () => { resolve(); });
+  });
+  const address = server.address();
+  if (address === null || typeof address === 'string') {
+    throw new Error('未能获取测试服务器的监听端口');
+  }
+  const port = address.port;
   const baseUrl = `http://127.0.0.1:${port}`;
 
   const userDataDir = mkdtempSync(join(tmpdir(), 'dsh-cdp-'));
@@ -56,10 +62,10 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
   ], { stdio: ['ignore', 'pipe', 'pipe'] });
 
   // 从 stderr 里读 DevTools 实际端口
-  const endpoint = await new Promise((resolve, reject) => {
+  const endpoint = await new Promise<string>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('等待 Chrome 调试端口超时')), 20000);
     let buffer = '';
-    chromeProc.stderr.on('data', (chunk) => {
+    chromeProc.stderr?.on('data', (chunk) => {
       buffer += String(chunk);
       const match = buffer.match(/DevTools listening on (ws:\/\/\S+)/);
       if (match) {

@@ -241,5 +241,8 @@ async function performStep(
     outcome.actual = String(await evaluate(client, sessionId, `document.body.innerText.slice(0, 500)`));
     return;
   }
-  throw new Error(`离线执行暂不支持步骤关键字 ${step.keyword}。可改为 click / aiInput / aiAssert / aiExecuteScript / sleep。`);
+  throw new Error(
+    `离线执行暂不支持步骤关键字 ${step.keyword}。可用：navigate / click / aiTap / aiInput / aiAssert / ` +
+      `aiExecuteScript / aiScroll / aiQuery / sleep。`,
+  );
 }
