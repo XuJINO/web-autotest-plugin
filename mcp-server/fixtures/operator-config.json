@@ -1,0 +1,3904 @@
+{
+  "data": {
+    "startConfig": {
+      "config_dict": {
+        "label": "自定义配置",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "config": {
+            "required": true,
+            "label": "配置信息",
+            "type": "config",
+            "placeholder": "请输入配置信息",
+            "tooltip": "key，value形式",
+            "keyType": "input",
+            "keyPlaceholder": "请输入配置key",
+            "valueType": "input",
+            "valuePlaceholder": "请输入对应value"
+          }
+        }
+      },
+      "config_logout": {
+        "label": "账号登出",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "账号相关",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "enable": {
+            "label": "开关",
+            "type": "select",
+            "placeholder": "请输入开关",
+            "required": true,
+            "defaultValue": true,
+            "options": [
+              {
+                "label": "是",
+                "value": true
+              }
+            ]
+          }
+        }
+      },
+      "config_uid_login_info": {
+        "label": "登录（密码）",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "_env": true,
+        "group": "账号相关",
+        "channels": [
+          {},
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "uid": {
+            "label": "用户uid",
+            "type": "input",
+            "placeholder": "请输入用户uid",
+            "required": true
+          },
+          "pwd": {
+            "label": "密码",
+            "type": "input",
+            "placeholder": "请输入密码",
+            "required": false
+          },
+          "loginType": {
+            "label": "账号类型",
+            "type": "select",
+            "placeholder": "选择账号系统类型",
+            "required": false,
+            "options": [
+              {
+                "label": "",
+                "value": ""
+              },
+              {
+                "label": "",
+                "value": ""
+              },
+              {
+                "label": "Trainpal账号",
+                "value": "TRAINPAL"
+              },
+              {
+                "label": "VBK账号",
+                "value": ""
+              },
+              {
+                "label": "纵横账号",
+                "value": "LAT-ADMIN"
+              },
+              {
+                "label": "内部系统SSO账号",
+                "value": "SSO"
+              },
+              {
+                "label": "商旅账号",
+                "value": "CT"
+              },
+              {
+                "label": "",
+                "value": "CT90024"
+              },
+              {
+                "label": "商旅账号-bbk(90045)",
+                "value": "CT90045"
+              },
+              {
+                "label": "",
+                "value": "CT90060"
+              }
+            ]
+          }
+        }
+      },
+      "config_12306_login_info": {
+        "label": "12306登录",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "账号相关",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "username": {
+            "label": "账号",
+            "type": "input",
+            "placeholder": "请输入账号",
+            "required": true
+          },
+          "password": {
+            "label": "密码",
+            "type": "input",
+            "placeholder": "请输入密码",
+            "required": true
+          }
+        }
+      },
+      "config_uid_login_info_alt": {
+        "label": "",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "账号相关",
+        "channels": [
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "uid": {
+            "label": "用户uid",
+            "type": "input",
+            "placeholder": "请输入用户uid",
+            "required": true
+          },
+          "pwd": {
+            "label": "密码",
+            "type": "input",
+            "placeholder": "请输入密码",
+            "required": true
+          }
+        }
+      },
+      "config_email_login_info": {
+        "label": "登录（email）",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "账号相关",
+        "channels": [
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "email": {
+            "label": "用户邮箱",
+            "type": "input",
+            "placeholder": "请输入用户邮箱",
+            "required": true
+          },
+          "password": {
+            "label": "密码",
+            "type": "input",
+            "placeholder": "请输入密码",
+            "required": true
+          }
+        }
+      },
+      "config_ticket_login_info": {
+        "label": "登录（ticket）",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "账号相关",
+        "channels": [
+          {},
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "uid": {
+            "label": "uid",
+            "type": "input",
+            "required": false,
+            "placeholder": "请输入uid"
+          },
+          "duid": {
+            "label": "duid",
+            "type": "input",
+            "required": false,
+            "placeholder": "请输入duid，例如：u=XXXXD3C63215B57A4B27A742088XXXX&v=0"
+          },
+          "ticket": {
+            "label": "ticket",
+            "type": "input",
+            "required": false,
+            "placeholder": "请输入ticket，例如：XXXXE7E6F2790B5924DA32D935B6BXXXXD63839FFCCFEA63E4F01532CD0AXXXX"
+          },
+          "password": {
+            "label": "password",
+            "type": "input",
+            "required": false,
+            "placeholder": "请输入password"
+          },
+          "email": {
+            "label": "email",
+            "type": "input",
+            "required": false,
+            "placeholder": "请输入email"
+          }
+        }
+      },
+      "config_init_network": {
+        "label": "设置网络环境",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "网络配置",
+        "channels": [
+          {},
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "env": {
+            "label": "主环境",
+            "type": "select",
+            "placeholder": "请输入主环境",
+            "required": true,
+            "defaultValue": "PRD",
+            "options": [
+              {
+                "label": "FAT",
+                "value": "FAT"
+              },
+              {
+                "label": "UAT",
+                "value": "UAT"
+              },
+              {
+                "label": "PROD",
+                "value": "PRD"
+              },
+              {
+                "label": "BAOLEI",
+                "value": "BAOLEI"
+              },
+              {
+                "label": "MIRROR",
+                "value": "MIRROR"
+              }
+            ]
+          },
+          "sub_env": {
+            "label": "子环境",
+            "type": "input",
+            "required": false,
+            "placeholder": "请输入子环境，例如：fat40"
+          },
+          "cluster": {
+            "label": "集群",
+            "type": "select",
+            "placeholder": "请输入集群",
+            "required": false,
+            "defaultValue": "",
+            "options": [
+              {
+                "label": "不指定（清空）",
+                "value": ""
+              },
+              {
+                "label": "SHARB",
+                "value": "SHARB"
+              },
+              {
+                "label": "SHAXY",
+                "value": "SHAXY"
+              },
+              {
+                "label": "SHA-ALI",
+                "value": "SHA-ALI"
+              },
+              {
+                "label": "SGP-ALI",
+                "value": "SGP-ALI"
+              }
+            ]
+          },
+          "soa_base_url": {
+            "label": "soa基础url",
+            "type": "input",
+            "required": false,
+            "placeholder": "请输入soa基础url"
+          },
+          "use_SSLPin": {
+            "label": "SSLPin开关",
+            "type": "select",
+            "placeholder": "请输入SSLPin开关",
+            "required": false,
+            "defaultValue": false,
+            "options": [
+              {
+                "label": "开",
+                "value": true
+              },
+              {
+                "label": "关",
+                "value": false
+              }
+            ]
+          },
+          "use_SOTP": {
+            "label": "SOTP开关",
+            "type": "select",
+            "placeholder": "请输入SOTP开关",
+            "defaultValue": false,
+            "required": false,
+            "options": [
+              {
+                "label": "开",
+                "value": true
+              },
+              {
+                "label": "关",
+                "value": false
+              }
+            ]
+          },
+          "client_ip": {
+            "label": "clientIP",
+            "type": "input",
+            "required": false,
+            "placeholder": "请输入clientIP"
+          }
+        }
+      },
+      "config_jump_url": {
+        "label": "启动跳转URL",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "_env": true,
+        "group": "动作执行",
+        "channels": [
+          {},
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "url": {
+            "label": "指定url",
+            "type": "input",
+            "placeholder": "请输入url",
+            "required": true
+          },
+          "jump_type": {
+            "label": "跳转类型（仅微信小程序需要设置）",
+            "type": "select",
+            "placeholder": "请选择跳转类型",
+            "required": false,
+            "defaultValue": "navigateTo",
+            "options": [
+              {
+                "label": "navigateTo",
+                "value": "navigateTo"
+              },
+              {
+                "label": "switchTab",
+                "value": "switchTab"
+              },
+              {
+                "label": "rewriteRoute",
+                "value": "rewriteRoute"
+              },
+              {
+                "label": "reLaunch",
+                "value": "reLaunch"
+              },
+              {
+                "label": "redirectTo",
+                "value": "redirectTo"
+              }
+            ]
+          }
+        }
+      },
+      "create_pay_order_link": {
+        "label": "支付创单跳转链接",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "动作执行",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "content": {
+            "label": "content",
+            "type": "input",
+            "placeholder": "请输入内容",
+            "required": true
+          }
+        }
+      },
+      "config_lock_rn": {
+        "label": "设置RN增量",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "args": {
+            "label": "RN配置",
+            "type": "list",
+            "placeholder": "请输入RN配置，例如：{\"productName\": \"rn_xtaro_hotel_search\", \"buildID\": \"20058064\", \"lock\": true}",
+            "required": true,
+            "listType": "json"
+          }
+        }
+      },
+      "config_lock_rn_alt": {
+        "label": "",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "args": {
+            "label": "RN配置",
+            "type": "list",
+            "placeholder": "请输入RN配置，例如：{\"productName\": \"rn_xtaro_hotel_search\", \"buildID\": \"20058064\", \"lock\": true}",
+            "required": true,
+            "listType": "json"
+          }
+        }
+      },
+      "config_set_cid": {
+        "label": "设置clientId",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {},
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "cid": {
+            "label": "clientId",
+            "type": "input",
+            "placeholder": "请输入clientId",
+            "required": true
+          }
+        }
+      },
+      "config_init_coordinate": {
+        "label": "设置经纬度",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "longitude": {
+            "label": "经度",
+            "type": "input",
+            "placeholder": "请输入经度",
+            "defaultValue": "121.47506199999998",
+            "required": true
+          },
+          "latitude": {
+            "label": "纬度",
+            "type": "input",
+            "placeholder": "请输入纬度",
+            "defaultValue": "31.219150000000013",
+            "required": true
+          }
+        }
+      },
+      "config_set_hotel_mock_key": {
+        "label": "设置业务MockKey",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "网络配置",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "mock_key": {
+            "label": "MockKey",
+            "type": "input",
+            "placeholder": "请输入MockKey",
+            "required": true
+          }
+        }
+      },
+      "config_set_abtest": {
+        "label": "设置ABTest实验",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "abtest": {
+            "required": true,
+            "label": "实验信息",
+            "type": "config",
+            "placeholder": "请输入实验信息",
+            "tooltip": "key为实验号，value为实验版本",
+            "keyType": "input",
+            "keyPlaceholder": "请输入实验号",
+            "valueType": "select",
+            "valuePlaceholder": "请选择实验版本",
+            "valueOptions": [
+              {
+                "label": "A",
+                "value": "A"
+              },
+              {
+                "label": "B",
+                "value": "B"
+              },
+              {
+                "label": "C",
+                "value": "C"
+              },
+              {
+                "label": "D",
+                "value": "D"
+              },
+              {
+                "label": "E",
+                "value": "E"
+              },
+              {
+                "label": "F",
+                "value": "F"
+              },
+              {
+                "label": "G",
+                "value": "G"
+              },
+              {
+                "label": "H",
+                "value": "H"
+              }
+            ]
+          }
+        }
+      },
+      "config_set_mobileconfig": {
+        "label": "设置MobileConfig",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "mobileconfig": {
+            "required": true,
+            "label": "配置信息",
+            "type": "config",
+            "placeholder": "请输入配置信息",
+            "tooltip": "key为配置名称，value为配置内容",
+            "keyType": "input",
+            "keyPlaceholder": "请输入配置名称",
+            "valueType": "jsonstring"
+          }
+        }
+      },
+      "config_init_locale": {
+        "label": "设置初始化语言与国家",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "locale": {
+            "label": "locale",
+            "type": "input",
+            "placeholder": "请输入locale，例如：en_XX",
+            "required": true
+          }
+        }
+      },
+      "config_currency_switch": {
+        "label": "设置货币信息",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "currency": {
+            "label": "货币信息",
+            "type": "input",
+            "placeholder": "请输入货币信息",
+            "defaultValue": "AUD",
+            "required": true
+          }
+        }
+      },
+      "config_shark_edit": {
+        "label": "Shark编辑模式开关",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "功能开关",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "enable": {
+            "label": "是否开启Shark编辑模式",
+            "type": "select",
+            "placeholder": "请选择是否开启Shark编辑模式",
+            "defaultValue": true,
+            "required": true,
+            "options": [
+              {
+                "label": "是",
+                "value": true
+              },
+              {
+                "label": "否",
+                "value": false
+              }
+            ]
+          }
+        }
+      },
+      "config_debug_func": {
+        "label": "Debug工具浮层开关",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "功能开关",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "enable": {
+            "label": "是否关闭Debug工具浮层",
+            "type": "select",
+            "placeholder": "请选择是否关闭Debug工具浮层",
+            "required": true,
+            "defaultValue": false,
+            "options": [
+              {
+                "label": "是",
+                "value": true
+              },
+              {
+                "label": "否",
+                "value": false
+              }
+            ]
+          }
+        }
+      },
+      "config_hide_toast": {
+        "label": "Toast开关",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "功能开关",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "enable": {
+            "label": "是否展示Toast",
+            "type": "select",
+            "placeholder": "请选择是否展示Toast",
+            "required": true,
+            "defaultValue": false,
+            "options": [
+              {
+                "label": "是",
+                "value": true
+              },
+              {
+                "label": "否",
+                "value": false
+              }
+            ]
+          }
+        }
+      },
+      "config_url_ext": {
+        "label": "设置跳转附加参数",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "ext": {
+            "required": true,
+            "label": "实验信息",
+            "type": "config",
+            "placeholder": "请输入附加参数",
+            "tooltip": "key为参数名，value为参数值",
+            "keyType": "input",
+            "keyPlaceholder": "请输入参数名",
+            "valueType": "input",
+            "valuePlaceholder": "请输入参数值"
+          }
+        }
+      },
+      "config_init_dynamic_font": {
+        "label": "EAA动态字体开关",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "功能开关",
+        "channels": [
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "enable": {
+            "label": "是否开启EAA动态字体",
+            "type": "select",
+            "placeholder": "请选择是否开启EAA动态字体",
+            "required": true,
+            "defaultValue": true,
+            "options": [
+              {
+                "label": "是",
+                "value": true
+              },
+              {
+                "label": "否",
+                "value": false
+              }
+            ]
+          }
+        }
+      },
+      "config_set_headers": {
+        "label": "设置请求的Headers",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "网络配置",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "headers": {
+            "required": true,
+            "label": "Headers信息",
+            "type": "config",
+            "placeholder": "请输入headers信息",
+            "tooltip": "key为Headers的key，value为headers的value",
+            "keyType": "input",
+            "keyPlaceholder": "请输入Headers的key",
+            "valueType": "input",
+            "valuePlaceholder": "请输入Headers的value"
+          }
+        }
+      },
+      "config_mini_app": {
+        "label": "调起微信小程序",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "动作执行",
+        "required": false,
+        "channels": [
+          {},
+          {},
+          {}
+        ],
+        "children": {
+          "mini_program_type": {
+            "label": "小程序类型",
+            "type": "select",
+            "placeholder": "请选择小程序类型",
+            "required": true,
+            "defaultValue": 2,
+            "options": [
+              {
+                "label": "正式版",
+                "value": 0
+              },
+              {
+                "label": "开发版",
+                "value": 1
+              },
+              {
+                "label": "体验版",
+                "value": 2
+              }
+            ]
+          },
+          "source_id": {
+            "label": "小程序原始ID",
+            "type": "input",
+            "placeholder": "请输入原始ID（示例：gh_36ada103ba97）",
+            "required": false,
+            "isSourceId": true
+          },
+          "qr_image": {
+            "label": "版本码",
+            "type": "input",
+            "placeholder": "",
+            "required": false
+          },
+          "qr": {
+            "label": "是否自动拉取体验码",
+            "type": "select",
+            "placeholder": "",
+            "defaultValue": true,
+            "required": false,
+            "options": [
+              {
+                "label": "是",
+                "value": true
+              },
+              {
+                "label": "否",
+                "value": false
+              }
+            ]
+          }
+        }
+      },
+      "config_debug_switch": {
+        "label": "微信调试开关",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "动作执行",
+        "channels": [
+          {},
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "enable": {
+            "label": "是否开启微信调试",
+            "type": "select",
+            "placeholder": "请选择是否开启微信调试",
+            "required": true,
+            "defaultValue": true,
+            "options": [
+              {
+                "label": "是",
+                "value": true
+              },
+              {
+                "label": "否",
+                "value": false
+              }
+            ]
+          }
+        }
+      },
+      "config_traffic_playback": {
+        "label": "设置端侧mock",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "网络配置",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "help": "",
+        "children": {
+          "token": {
+            "label": "Mock ID",
+            "type": "input",
+            "placeholder": "请输入Mock ID（示例：095xxxxxxxxxx29ca68c12621fa36975）",
+            "required": true
+          }
+        }
+      },
+      "config_dev_tool": {
+        "label": "连接devtools平台",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "动作执行",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "session_id": {
+            "label": "会话id",
+            "type": "input",
+            "placeholder": "请输入会话 ID（示例：e3a3f08a-1111-2222-3333-289b16c55519）",
+            "required": true
+          },
+          "host": {
+            "label": "平台host",
+            "type": "select",
+            "placeholder": "连接环境",
+            "defaultValue": "PRD",
+            "required": true,
+            "options": [
+              {
+                "label": "PROD",
+                "value": "com.example.app"
+              }
+            ]
+          }
+        }
+      },
+      "config_idfa_setting": {
+        "label": "设置idfa",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "idfa": {
+            "label": "idfa值",
+            "type": "input",
+            "placeholder": "请输入idfa，例如：D73FAE0C-671F-48EA-94A3-5F22C90A197A",
+            "required": true
+          }
+        }
+      },
+      "config_theme": {
+        "label": "设置主题",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "theme": {
+            "label": "主题",
+            "type": "select",
+            "placeholder": "主题",
+            "defaultValue": "IBUThemeModeSystem",
+            "required": true,
+            "options": [
+              {
+                "label": "IBUThemeModeNone",
+                "value": "IBUThemeModeNone"
+              },
+              {
+                "label": "IBUThemeModeSystem",
+                "value": "IBUThemeModeSystem"
+              },
+              {
+                "label": "IBUThemeModeDark",
+                "value": "IBUThemeModeDark"
+              }
+            ]
+          }
+        }
+      },
+      "config_hide_modal": {
+        "label": "弹窗开关",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "功能开关",
+        "channels": [
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "enable": {
+            "label": "是否隐藏弹窗",
+            "type": "select",
+            "placeholder": "请选择是否隐藏弹窗",
+            "required": true,
+            "defaultValue": true,
+            "options": [
+              {
+                "label": "是",
+                "value": true
+              },
+              {
+                "label": "否",
+                "value": false
+              }
+            ]
+          }
+        }
+      },
+      "config_grant_all_permissions": {
+        "label": "App所需系统权限申请",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "动作执行",
+        "channels": [
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "enable": {
+            "label": "是否申请App所需系统权限",
+            "type": "select",
+            "placeholder": "选择是否申请App所需系统权限",
+            "required": true,
+            "defaultValue": true,
+            "options": [
+              {
+                "label": "是",
+                "value": true
+              },
+              {
+                "label": "否",
+                "value": false
+              }
+            ]
+          }
+        }
+      },
+      "config_tti_event_delay": {
+        "label": "TTI事件延迟",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "delay": {
+            "label": "延迟时间（ms）",
+            "type": "input",
+            "placeholder": "示例：1000",
+            "required": true
+          }
+        }
+      },
+      "config_time_format": {
+        "label": "时制切换",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          }
+        ],
+        "children": {
+          "time_format": {
+            "label": "时制",
+            "type": "select",
+            "placeholder": "请选择时制",
+            "required": true,
+            "defaultValue": "24",
+            "options": [
+              {
+                "label": "24",
+                "value": "24"
+              },
+              {
+                "label": "12",
+                "value": "12"
+              }
+            ]
+          }
+        }
+      },
+      "config_set_time": {
+        "label": "设置系统时间",
+        "scenes": [
+          "startup"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "time": {
+            "label": "模拟时间",
+            "type": "input",
+            "placeholder": "模拟时间，格式: 2026-10-09 12:00:00",
+            "required": false
+          }
+        }
+      },
+      "viewportWidth": {
+        "label": "视口宽度",
+        "scenes": [
+          "startup"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "viewportWidth": {
+            "label": "视口宽度",
+            "type": "input",
+            "placeholder": "视口宽度，默认1280",
+            "required": false
+          }
+        }
+      },
+      "viewportHeight": {
+        "label": "视口高度",
+        "scenes": [
+          "startup"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "viewportHeight": {
+            "label": "视口高度",
+            "type": "input",
+            "placeholder": "视口高度，默认760",
+            "required": false
+          }
+        }
+      },
+      "cookie": {
+        "label": "Cookie",
+        "scenes": [
+          "startup"
+        ],
+        "group": "网络配置",
+        "channels": [
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "cookie": {
+            "label": "Cookie",
+            "type": "input",
+            "placeholder": "自定义 Cookie 字符串",
+            "required": false
+          }
+        }
+      },
+      "userAgent": {
+        "label": "User-Agent",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "userAgent": {
+            "label": "User-Agent",
+            "type": "input",
+            "placeholder": "自定义 User-Agent",
+            "required": false
+          }
+        }
+      },
+      "location": {
+        "label": "模拟地理位置",
+        "scenes": [
+          "startup"
+        ],
+        "group": "环境数据",
+        "channels": [
+          {
+            "platform": "web"
+          },
+          {
+            "platform": "h5"
+          }
+        ],
+        "children": {
+          "location": {
+            "label": "地理位置",
+            "type": "select",
+            "placeholder": "模拟地理位置",
+            "required": false,
+            "options": [
+              {
+                "label": "上海 (Asia/Shanghai, UTC+8)",
+                "value": "SHANGHAI"
+              },
+              {
+                "label": "北京 (Asia/Shanghai, UTC+8)",
+                "value": "BEIJING"
+              },
+              {
+                "label": "广州 (Asia/Shanghai, UTC+8)",
+                "value": "GUANGZHOU"
+              },
+              {
+                "label": "深圳 (Asia/Shanghai, UTC+8)",
+                "value": "SHENZHEN"
+              },
+              {
+                "label": "成都 (Asia/Shanghai, UTC+8)",
+                "value": "CHENGDU"
+              },
+              {
+                "label": "香港 (Asia/Hong_Kong, UTC+8)",
+                "value": "HONG_KONG"
+              },
+              {
+                "label": "澳门 (Asia/Macau, UTC+8)",
+                "value": "MACAU"
+              },
+              {
+                "label": "台北 (Asia/Taipei, UTC+8)",
+                "value": "TAIPEI"
+              },
+              {
+                "label": "贝克岛 (Etc/GMT+12, UTC-12)",
+                "value": "BAKER_ISLAND"
+              },
+              {
+                "label": "帕果帕果 (Pacific/Pago_Pago, UTC-11)",
+                "value": "PAGO_PAGO"
+              },
+              {
+                "label": "檀香山 (Pacific/Honolulu, UTC-10)",
+                "value": "HONOLULU"
+              },
+              {
+                "label": "安克雷奇 (America/Anchorage, UTC-9)",
+                "value": "ANCHORAGE"
+              },
+              {
+                "label": "洛杉矶 (America/Los_Angeles, UTC-8)",
+                "value": "LOS_ANGELES"
+              },
+              {
+                "label": "丹佛 (America/Denver, UTC-7)",
+                "value": "DENVER"
+              },
+              {
+                "label": "芝加哥 (America/Chicago, UTC-6)",
+                "value": "CHICAGO"
+              },
+              {
+                "label": "纽约 (America/New_York, UTC-5)",
+                "value": "NEW_YORK"
+              },
+              {
+                "label": "哈利法克斯 (America/Halifax, UTC-4)",
+                "value": "HALIFAX"
+              },
+              {
+                "label": "圣保罗 (America/Sao_Paulo, UTC-3)",
+                "value": "SAO_PAULO"
+              },
+              {
+                "label": "南乔治亚 (Atlantic/South_Georgia, UTC-2)",
+                "value": "SOUTH_GEORGIA"
+              },
+              {
+                "label": "亚速尔群岛 (Atlantic/Azores, UTC-1)",
+                "value": "AZORES"
+              },
+              {
+                "label": "伦敦 (Europe/London, UTC+0)",
+                "value": "LONDON"
+              },
+              {
+                "label": "巴黎 (Europe/Paris, UTC+1)",
+                "value": "PARIS"
+              },
+              {
+                "label": "开罗 (Africa/Cairo, UTC+2)",
+                "value": "CAIRO"
+              },
+              {
+                "label": "莫斯科 (Europe/Moscow, UTC+3)",
+                "value": "MOSCOW"
+              },
+              {
+                "label": "迪拜 (Asia/Dubai, UTC+4)",
+                "value": "DUBAI"
+              },
+              {
+                "label": "喀布尔 (Asia/Kabul, UTC+4:30)",
+                "value": "KABUL"
+              },
+              {
+                "label": "卡拉奇 (Asia/Karachi, UTC+5)",
+                "value": "KARACHI"
+              },
+              {
+                "label": "孟买 (Asia/Kolkata, UTC+5:30)",
+                "value": "MUMBAI"
+              },
+              {
+                "label": "加德满都 (Asia/Kathmandu, UTC+5:45)",
+                "value": "KATHMANDU"
+              },
+              {
+                "label": "达卡 (Asia/Dhaka, UTC+6)",
+                "value": "DHAKA"
+              },
+              {
+                "label": "仰光 (Asia/Yangon, UTC+6:30)",
+                "value": "YANGON"
+              },
+              {
+                "label": "曼谷 (Asia/Bangkok, UTC+7)",
+                "value": "BANGKOK"
+              },
+              {
+                "label": "新加坡 (Asia/Singapore, UTC+8)",
+                "value": "SINGAPORE"
+              },
+              {
+                "label": "东京 (Asia/Tokyo, UTC+9)",
+                "value": "TOKYO"
+              },
+              {
+                "label": "首尔 (Asia/Seoul, UTC+9)",
+                "value": "SEOUL"
+              },
+              {
+                "label": "阿德莱德 (Australia/Adelaide, UTC+9:30)",
+                "value": "ADELAIDE"
+              },
+              {
+                "label": "悉尼 (Australia/Sydney, UTC+10)",
+                "value": "SYDNEY"
+              },
+              {
+                "label": "努美阿 (Pacific/Noumea, UTC+11)",
+                "value": "NOUMEA"
+              },
+              {
+                "label": "奥克兰 (Pacific/Auckland, UTC+12)",
+                "value": "AUCKLAND"
+              },
+              {
+                "label": "查塔姆群岛 (Pacific/Chatham, UTC+12:45)",
+                "value": "CHATHAM_ISLANDS"
+              },
+              {
+                "label": "汤加塔布 (Pacific/Tongatapu, UTC+13)",
+                "value": "TONGATAPU"
+              },
+              {
+                "label": "基里巴斯 (Pacific/Kiritimati, UTC+14)",
+                "value": "KIRITIMATI"
+              }
+            ]
+          }
+        }
+      },
+      "bind_api_case": {
+        "label": "绑定API用例",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "第三方关联",
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "api_case_id": {
+            "label": "API 用例ID",
+            "type": "input",
+            "placeholder": "请输入API 用例ID，多个用逗号隔开",
+            "required": true
+          }
+        }
+      },
+      "bds": {
+        "label": "设置酒店业务数据",
+        "scenes": [
+          "startup",
+          "env"
+        ],
+        "group": "第三方关联",
+        "_env": true,
+        "channels": [
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "android"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "ios"
+          },
+          {
+            "platform": "android"
+          }
+        ],
+        "children": {
+          "cityId": {
+            "label": "cityId",
+            "type": "input",
+            "placeholder": "请输入cityId",
+            "required": false
+          },
+          "hotelId": {
+            "label": "hotelId",
+            "type": "input",
+            "placeholder": "请输入hotelId",
+            "required": false
+          },
+          "roomId": {
+            "label": "roomId",
+            "type": "input",
+            "placeholder": "请输入roomId",
+            "required": false
+          }
+        }
+      }
+    },
+    "NEW_OPTIONS": [
+      {
+        "label": "aiAct",
+        "value": "aiAct",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "根据 prompt，自动规划并执行操作",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "cacheable",
+            "value": "cacheable",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，当启用缓存时，是否允许缓存当前步骤结果",
+            "defaultValue": true,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "deepThink",
+            "value": "deepThink",
+            "platforms": [
+              "app",
+              "web"
+            ],
+            "placeholder": "可选，是否开启深度思考（deepThink）来精确定位元素",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ],
+            "required": false
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "deepLocate",
+            "value": "deepLocate",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "是否使用深度思考来精确定位元素",
+            "enum": [
+              {
+                "label": "true",
+                "value": true
+              },
+              {
+                "label": "false",
+                "value": false
+              }
+            ],
+            "required": false
+          },
+          {
+            "label": "allowFailed",
+            "value": "allowFailed",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "失败时会跳过，继续执行后续步骤",
+            "enum": [
+              {
+                "label": "true",
+                "value": true
+              },
+              {
+                "label": "false",
+                "value": false
+              }
+            ],
+            "required": false
+          }
+        ]
+      },
+      {
+        "label": "aiTap",
+        "value": "aiTap",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "点击 prompt 描述的元素位置（示例：搜索按钮）",
+        "mustFill": true,
+        "images": true,
+        "extra": [
+          {
+            "label": "xpath",
+            "value": "xpath",
+            "placeholder": "元素xpath",
+            "platforms": [
+              "app",
+              "web"
+            ]
+          },
+          {
+            "label": "locators",
+            "value": "locators",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "静态元素定位",
+            "type": "object",
+            "attrs": [
+              {
+                "label": "id",
+                "value": "id",
+                "placeholder": "元素id，同appium findById"
+              },
+              {
+                "label": "accessibilityId",
+                "value": "accessibilityId",
+                "placeholder": "元素无障碍id，同appium findByAccessibilityId"
+              },
+              {
+                "label": "text",
+                "value": "text",
+                "placeholder": "相等文案，同appium findByText"
+              },
+              {
+                "label": "textContains",
+                "value": "textContains",
+                "placeholder": "包含文案，同appium findByTextContains"
+              },
+              {
+                "label": "xPath",
+                "value": "xPath",
+                "placeholder": "xpath，同appium findByXPath"
+              }
+            ]
+          },
+          {
+            "label": "mPaasXPath",
+            "value": "mPaasXPath",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "端上静态定位",
+            "required": false
+          },
+          {
+            "label": "cacheable",
+            "value": "cacheable",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，当启用缓存时，是否允许缓存当前步骤结果",
+            "defaultValue": true,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "deepThink",
+            "value": "deepThink",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否开启深度思考（deepThink）来精确定位元素",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "allowFailed",
+            "value": "allowFailed",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "失败时会跳过，继续执行后续步骤",
+            "enum": [
+              {
+                "label": "true",
+                "value": true
+              },
+              {
+                "label": "false",
+                "value": false
+              }
+            ],
+            "required": false
+          },
+          {
+            "label": "deepLocate",
+            "value": "deepLocate",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "是否使用深度思考来精确定位元素",
+            "enum": [
+              {
+                "label": "true",
+                "value": true
+              },
+              {
+                "label": "false",
+                "value": false
+              }
+            ],
+            "required": false
+          }
+        ]
+      },
+      {
+        "label": "click",
+        "value": "click",
+        "platforms": [
+          "web"
+        ],
+        "placeholder": "输入元素的testid/css选择器/id/xpath",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "index",
+            "value": "index",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "当有多个时使用索引确定元素",
+            "required": false
+          },
+          {
+            "label": "allowFailed",
+            "value": "allowFailed",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "失败时会跳过，继续执行后续步骤",
+            "enum": [
+              {
+                "label": "true",
+                "value": true
+              },
+              {
+                "label": "false",
+                "value": false
+              }
+            ],
+            "required": false
+          }
+        ]
+      },
+      {
+        "label": "back",
+        "value": "back",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "返回上一页",
+        "mustFill": false
+      },
+      {
+        "label": "aiInput",
+        "value": "aiInput",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "输入文本到 prompt 描述的元素位置（示例：上海景点）",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "xpath",
+            "value": "xpath",
+            "placeholder": "元素xpath",
+            "platforms": [
+              "app",
+              "web"
+            ]
+          },
+          {
+            "label": "locators",
+            "value": "locators",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "静态元素定位",
+            "type": "object",
+            "attrs": [
+              {
+                "label": "id",
+                "value": "id",
+                "placeholder": "元素id，同appium findById"
+              },
+              {
+                "label": "accessibilityId",
+                "value": "accessibilityId",
+                "placeholder": "元素无障碍id，同appium findByAccessibilityId"
+              },
+              {
+                "label": "text",
+                "value": "text",
+                "placeholder": "相等文案，同appium findByText"
+              },
+              {
+                "label": "textContains",
+                "value": "textContains",
+                "placeholder": "包含文案，同appium findByTextContains"
+              },
+              {
+                "label": "xPath",
+                "value": "xPath",
+                "placeholder": "xpath，同appium findByXPath"
+              }
+            ]
+          },
+          {
+            "label": "locate",
+            "value": "locate",
+            "platforms": [
+              "app",
+              "web"
+            ],
+            "placeholder": "输入文本到一个元素，用 prompt 描述元素位置（示例：搜索框）",
+            "required": true
+          },
+          {
+            "label": "autoDismissKeyboard",
+            "value": "autoDismissKeyboard",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，输入结束时是否自动关闭键盘",
+            "defaultValue": true,
+            "enum": [
+              {
+                "label": "是",
+                "value": true
+              },
+              {
+                "label": "否",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "blur",
+            "value": "blur",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "可选，输入结束时是否自动失焦",
+            "defaultValue": true,
+            "enum": [
+              {
+                "label": "是",
+                "value": true
+              },
+              {
+                "label": "否",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "cacheable",
+            "value": "cacheable",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，当启用缓存时，是否允许缓存当前步骤结果",
+            "defaultValue": true,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "deepThink",
+            "value": "deepThink",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否开启深度思考（deepThink）来精确定位元素",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "xpath",
+            "value": "xpath",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "输入元素的testid/css选择器/id/xpath",
+            "required": false
+          },
+          {
+            "label": "deepLocate",
+            "value": "deepLocate",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "是否使用深度思考来精确定位元素",
+            "enum": [
+              {
+                "label": "true",
+                "value": true
+              },
+              {
+                "label": "false",
+                "value": false
+              }
+            ],
+            "required": false
+          }
+        ]
+      },
+      {
+        "label": "aiScroll",
+        "value": "aiScroll",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "全局滚动，或滚动 prompt 描述的元素",
+        "mustFill": false,
+        "extra": [
+          {
+            "label": "xpath",
+            "value": "xpath",
+            "placeholder": "元素xpath",
+            "platforms": [
+              "app",
+              "web"
+            ]
+          },
+          {
+            "label": "locators",
+            "value": "locators",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "静态元素定位",
+            "type": "object",
+            "attrs": [
+              {
+                "label": "id",
+                "value": "id",
+                "placeholder": "元素id，同appium findById"
+              },
+              {
+                "label": "accessibilityId",
+                "value": "accessibilityId",
+                "placeholder": "元素无障碍id，同appium findByAccessibilityId"
+              },
+              {
+                "label": "text",
+                "value": "text",
+                "placeholder": "相等文案，同appium findByText"
+              },
+              {
+                "label": "textContains",
+                "value": "textContains",
+                "placeholder": "包含文案，同appium findByTextContains"
+              },
+              {
+                "label": "xPath",
+                "value": "xPath",
+                "placeholder": "xpath，同appium findByXPath"
+              }
+            ]
+          },
+          {
+            "label": "scrollType",
+            "value": "scrollType",
+            "platforms": [
+              "app",
+              "web"
+            ],
+            "placeholder": "滚动类型",
+            "defaultValue": "singleAction",
+            "enum": [
+              {
+                "label": "滚动一次",
+                "value": "singleAction"
+              },
+              {
+                "label": "滚动到底部",
+                "value": "scrollToBottom"
+              },
+              {
+                "label": "滚动到顶部",
+                "value": "scrollToTop"
+              },
+              {
+                "label": "滚动到最右边",
+                "value": "scrollToRight"
+              },
+              {
+                "label": "滚动到最左边",
+                "value": "scrollToLeft"
+              }
+            ],
+            "required": true
+          },
+          {
+            "label": "direction",
+            "value": "direction",
+            "platforms": [
+              "app",
+              "web"
+            ],
+            "placeholder": "滚动方向",
+            "defaultValue": "down",
+            "enum": [
+              {
+                "label": "向上滚动",
+                "value": "up"
+              },
+              {
+                "label": "向下滚动",
+                "value": "down"
+              },
+              {
+                "label": "向左滚动",
+                "value": "left"
+              },
+              {
+                "label": "向右滚动",
+                "value": "right"
+              }
+            ],
+            "required": true
+          },
+          {
+            "label": "distance",
+            "value": "distance",
+            "platforms": [
+              "app",
+              "web"
+            ],
+            "placeholder": "可选，滚动距离，单位为像素",
+            "type": "number",
+            "required": false
+          },
+          {
+            "label": "locate",
+            "value": "locate",
+            "platforms": [
+              "app",
+              "web"
+            ],
+            "placeholder": "可选，执行滚动的元素（示例：消息列表）",
+            "required": false,
+            "images": true
+          },
+          {
+            "label": "cacheable",
+            "value": "cacheable",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，当启用缓存时，是否允许缓存当前步骤结果",
+            "defaultValue": true,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "deepThink",
+            "value": "deepThink",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否开启深度思考（deepThink）来精确定位元素",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "xpath",
+            "value": "xpath",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "输入元素的testid/css选择器/id/xpath",
+            "required": false
+          },
+          {
+            "label": "deepLocate",
+            "value": "deepLocate",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "是否使用深度思考来精确定位元素",
+            "enum": [
+              {
+                "label": "true",
+                "value": true
+              },
+              {
+                "label": "false",
+                "value": false
+              }
+            ],
+            "required": false
+          }
+        ]
+      },
+      {
+        "label": "aiFind",
+        "value": "aiFind",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "滚动查找指定元素",
+        "mustFill": false,
+        "extra": [
+          {
+            "label": "xpath",
+            "value": "xpath",
+            "placeholder": "元素xpath",
+            "platforms": [
+              "app",
+              "web"
+            ]
+          },
+          {
+            "label": "scopeXPath",
+            "value": "scopeXPath",
+            "placeholder": "区域元素xpath",
+            "platforms": [
+              "app",
+              "web"
+            ]
+          },
+          {
+            "label": "locators",
+            "value": "locators",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "静态元素定位",
+            "type": "object",
+            "attrs": [
+              {
+                "label": "id",
+                "value": "id",
+                "placeholder": "元素id，同appium findById"
+              },
+              {
+                "label": "accessibilityId",
+                "value": "accessibilityId",
+                "placeholder": "元素无障碍id，同appium findByAccessibilityId"
+              },
+              {
+                "label": "text",
+                "value": "text",
+                "placeholder": "相等文案，同appium findByText"
+              },
+              {
+                "label": "textContains",
+                "value": "textContains",
+                "placeholder": "包含文案，同appium findByTextContains"
+              },
+              {
+                "label": "xPath",
+                "value": "xPath",
+                "placeholder": "xpath，同appium findByXPath"
+              }
+            ]
+          },
+          {
+            "label": "scope",
+            "value": "scope",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "静态元素范围",
+            "type": "object",
+            "attrs": [
+              {
+                "label": "id",
+                "value": "id",
+                "placeholder": "元素id，同appium findById"
+              },
+              {
+                "label": "accessibilityId",
+                "value": "accessibilityId",
+                "placeholder": "元素无障碍id，同appium findByAccessibilityId"
+              },
+              {
+                "label": "text",
+                "value": "text",
+                "placeholder": "相等文案，同appium findByText"
+              },
+              {
+                "label": "textContains",
+                "value": "textContains",
+                "placeholder": "包含文案，同appium findByTextContains"
+              },
+              {
+                "label": "xPath",
+                "value": "xPath",
+                "placeholder": "xpath，同appium findByXPath"
+              }
+            ]
+          },
+          {
+            "label": "direction",
+            "value": "direction",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "滚动方向",
+            "defaultValue": "down",
+            "enum": [
+              {
+                "label": "向上滚动",
+                "value": "up"
+              },
+              {
+                "label": "向下滚动",
+                "value": "down"
+              },
+              {
+                "label": "向左滚动",
+                "value": "left"
+              },
+              {
+                "label": "向右滚动",
+                "value": "right"
+              }
+            ],
+            "required": true
+          }
+        ]
+      },
+      {
+        "label": "aiHover",
+        "value": "aiHover",
+        "platforms": [
+          "web"
+        ],
+        "placeholder": "悬停到 prompt 描述的元素位置",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "xpath",
+            "value": "xpath",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "输入元素的testid/css选择器/id/xpath",
+            "required": false
+          },
+          {
+            "label": "deepLocate",
+            "value": "deepLocate",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "是否使用深度思考来精确定位元素",
+            "enum": [
+              {
+                "label": "true",
+                "value": true
+              },
+              {
+                "label": "false",
+                "value": false
+              }
+            ],
+            "required": false
+          }
+        ]
+      },
+      {
+        "label": "recordToReport",
+        "value": "recordToReport",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "截图的标题，如果未提供，则标题为 'untitled'",
+        "mustFill": false,
+        "extra": [
+          {
+            "label": "content",
+            "value": "content",
+            "platforms": [
+              "app",
+              "web"
+            ],
+            "placeholder": "可选，截图的描述",
+            "required": false
+          }
+        ]
+      },
+      {
+        "label": "aiQuery",
+        "value": "aiQuery",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "执行一个查询，app返回一个 JSON 对象，web记得在提示词中描述输出结果的格式",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "name",
+            "value": "name",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "查询结果在 JSON 输出中的 key"
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "fieldName",
+            "value": "fieldName",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "全局变量name",
+            "required": false
+          }
+        ]
+      },
+      {
+        "label": "aiWaitFor",
+        "value": "aiWaitFor",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "等待某个条件满足，并设置超时时间，默认30000（示例：页面加载完成）",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "xpath",
+            "value": "xpath",
+            "placeholder": "元素xpath",
+            "platforms": [
+              "app",
+              "web"
+            ]
+          },
+          {
+            "label": "locators",
+            "value": "locators",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "静态元素定位",
+            "type": "object",
+            "attrs": [
+              {
+                "label": "id",
+                "value": "id",
+                "placeholder": "元素id，同appium findById"
+              },
+              {
+                "label": "accessibilityId",
+                "value": "accessibilityId",
+                "placeholder": "元素无障碍id，同appium findByAccessibilityId"
+              },
+              {
+                "label": "text",
+                "value": "text",
+                "placeholder": "相等文案，同appium findByText"
+              },
+              {
+                "label": "textContains",
+                "value": "textContains",
+                "placeholder": "包含文案，同appium findByTextContains"
+              },
+              {
+                "label": "xPath",
+                "value": "xPath",
+                "placeholder": "xpath，同appium findByXPath"
+              }
+            ]
+          },
+          {
+            "label": "verify",
+            "value": "verify",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "判断规则",
+            "defaultValue": "exist",
+            "enum": [
+              {
+                "label": "存在",
+                "value": "exist"
+              },
+              {
+                "label": "不存在",
+                "value": "notExist"
+              }
+            ]
+          },
+          {
+            "label": "timeout",
+            "value": "timeout",
+            "platforms": [
+              "app",
+              "web"
+            ],
+            "placeholder": "可选，设置超时时间（ms）",
+            "type": "number",
+            "defaultValue": 30000,
+            "required": false
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "aiAssert",
+        "value": "aiAssert",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "执行一个断言（示例：列表内存在“希尔顿酒店”）",
+        "mustFill": true,
+        "images": true,
+        "extra": [
+          {
+            "label": "xpath",
+            "value": "xpath",
+            "placeholder": "元素xpath",
+            "platforms": [
+              "app",
+              "web"
+            ]
+          },
+          {
+            "label": "locators",
+            "value": "locators",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "静态元素定位",
+            "type": "object",
+            "attrs": [
+              {
+                "label": "id",
+                "value": "id",
+                "placeholder": "元素id，同appium findById"
+              },
+              {
+                "label": "accessibilityId",
+                "value": "accessibilityId",
+                "placeholder": "元素无障碍id，同appium findByAccessibilityId"
+              },
+              {
+                "label": "text",
+                "value": "text",
+                "placeholder": "相等文案，同appium findByText"
+              },
+              {
+                "label": "textContains",
+                "value": "textContains",
+                "placeholder": "包含文案，同appium findByTextContains"
+              },
+              {
+                "label": "xPath",
+                "value": "xPath",
+                "placeholder": "xpath，同appium findByXPath"
+              }
+            ]
+          },
+          {
+            "label": "action",
+            "value": "action",
+            "platforms": [
+              "app",
+              "web"
+            ],
+            "placeholder": "静态判断",
+            "type": "object",
+            "attrs": [
+              {
+                "label": "verify",
+                "value": "verify",
+                "placeholder": "校验规则",
+                "defaultValue": "equals",
+                "enum": [
+                  {
+                    "label": "相等",
+                    "value": "equals"
+                  },
+                  {
+                    "label": "不相等",
+                    "value": "notEquals"
+                  },
+                  {
+                    "label": "包含",
+                    "value": "contains"
+                  },
+                  {
+                    "label": "不包含",
+                    "value": "notContains"
+                  },
+                  {
+                    "label": "存在",
+                    "value": "exist"
+                  },
+                  {
+                    "label": "不存在",
+                    "value": "notExist"
+                  }
+                ]
+              },
+              {
+                "label": "key",
+                "value": "key",
+                "placeholder": "元素属性，如：text"
+              },
+              {
+                "label": "value",
+                "value": "value",
+                "placeholder": "属性值"
+              }
+            ]
+          },
+          {
+            "label": "errorMessage",
+            "value": "errorMessage",
+            "platforms": [
+              "app",
+              "web"
+            ],
+            "placeholder": "可选，当断言失败时打印的错误信息",
+            "required": false
+          },
+          {
+            "label": "name",
+            "value": "name",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，给断言一个名称，会在 JSON 输出中作为 key 使用"
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "aiDataAssert",
+        "value": "aiDataAssert",
+        "platforms": [
+          "web"
+        ],
+        "placeholder": "获取页面数据并断言（如window.dataLayer、sessionStorage等）",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "errorMessage",
+            "value": "errorMessage",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "当断言失败时打印的错误信息",
+            "required": false
+          }
+        ]
+      },
+      {
+        "label": "aiNetworkAssert",
+        "value": "aiNetworkAssert",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "网络数据校验断言（示例：xx服务响应体items中存在title.text为“上海”）",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "rules",
+            "value": "rules",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "规则组，满足任意一组即匹配，例如：[规则1， 规则2]",
+            "json": true
+          },
+          {
+            "label": "ruleTimeout",
+            "value": "ruleTimeout",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，等待数据匹配时间，默认30000ms",
+            "type": "number",
+            "defaultValue": 30000
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "errorMessage",
+            "value": "errorMessage",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "当断言失败时打印的错误信息",
+            "required": false
+          }
+        ]
+      },
+      {
+        "label": "aiUrlAssert",
+        "value": "aiUrlAssert",
+        "platforms": [
+          "web"
+        ],
+        "placeholder": "执行一个URL断言",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "errorMessage",
+            "value": "errorMessage",
+            "platforms": [
+              "web"
+            ],
+            "placeholder": "当断言失败时打印的错误信息",
+            "required": false
+          }
+        ]
+      },
+      {
+        "label": "aiTrackingAssert",
+        "value": "aiTrackingAssert",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "埋点数据校验断言（示例：验证触发了两次该埋点，并且第一次埋点中的entranceName=hotel，第二次埋点中的entranceName=train）",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "keys",
+            "value": "keys",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "埋点名称列表，例如：[\"埋点名1\"， \"埋点名2\"]",
+            "required": true,
+            "json": true
+          },
+          {
+            "label": "getFuxiReport",
+            "value": "getFuxiReport",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否获取伏羲报告",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "clearTracking",
+        "value": "clearTracking",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "清理埋点数据",
+        "mustFill": false
+      },
+      {
+        "label": "aiExecuteScript",
+        "value": "aiExecuteScript",
+        "platforms": [
+          "web"
+        ],
+        "placeholder": "示例：调用alert('test')",
+        "mustFill": true
+      },
+      {
+        "label": "clearNetwork",
+        "value": "clearNetwork",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "清理网络数据"
+      },
+      {
+        "label": "sleep",
+        "value": "sleep",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "等待一定时间（单位:ms）",
+        "mustFill": true,
+        "type": "number"
+      },
+      {
+        "label": "",
+        "value": "",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "设置APP启动参数",
+        "mustFill": false
+      },
+      {
+        "label": "",
+        "value": "",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "App运行时交互操作",
+        "mustFill": false
+      },
+      {
+        "label": "",
+        "value": "",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "安装应用",
+        "mustFill": false,
+        "extra": [
+          {
+            "label": "package_name",
+            "value": "package_name",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "指定包名",
+            "required": true
+          },
+          {
+            "label": "version",
+            "value": "version",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "指定版本号，默认为最新版本，支持具体版本以及动态版本，last_{N}，N：0为最新版本，1为上一个版本，以此类推"
+          },
+          {
+            "label": "overinstall",
+            "value": "overinstall",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "默认为否，是否覆盖安装",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "是",
+                "value": true
+              },
+              {
+                "label": "否",
+                "value": false
+              }
+            ]
+          },
+          {
+            "label": "link",
+            "value": "link",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "指定下载链接"
+          },
+          {
+            "label": "regex",
+            "value": "regex",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "筛选项，（示例： '{\"hybridEnv\": \"FAT\"}'）"
+          }
+        ]
+      },
+      {
+        "label": "",
+        "value": "",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "触发各类事件",
+        "mustFill": false,
+        "extra": [
+          {
+            "label": "eventCode",
+            "value": "eventCode",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "选择事件类型",
+            "defaultValue": "captureScreen",
+            "enum": [
+              {
+                "label": "截屏事件",
+                "value": "captureScreen"
+              }
+            ],
+            "required": true
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "",
+        "value": "",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "执行自定义JS脚本",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "name",
+            "value": "name",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "执行结果在 JSON 输出中的 key",
+            "required": false
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "aiCreateOrder",
+        "value": "aiCreateOrder",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "AI创建支付订单（支付BU创单）",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "useCount",
+            "value": "useCount",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "",
+            "type": "number",
+            "defaultValue": 1
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "pushImage",
+        "value": "pushImage",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "",
+        "mustFill": true
+      },
+      {
+        "label": "runAdbShell",
+        "value": "runAdbShell",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "name",
+            "value": "name",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "执行结果存储key"
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "runWdaRequest",
+        "value": "runWdaRequest",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "请求WDA接口",
+        "mustFill": true,
+        "extra": [
+          {
+            "label": "method",
+            "value": "method",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "请求方法，GET/POST/PUT/DELETE",
+            "defaultValue": "POST",
+            "enum": [
+              {
+                "label": "GET",
+                "value": "GET"
+              },
+              {
+                "label": "POST",
+                "value": "POST"
+              },
+              {
+                "label": "PUT",
+                "value": "PUT"
+              },
+              {
+                "label": "DELETE",
+                "value": "DELETE"
+              }
+            ],
+            "required": true
+          },
+          {
+            "label": "endpoint",
+            "value": "endpoint",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "path（示例：/wda/homescreen）",
+            "required": true
+          },
+          {
+            "label": "data",
+            "value": "data",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "请求体，支持JSON格式（示例：{\"bundleId\": \"com.apple.mobilesafari\"}）"
+          },
+          {
+            "label": "ignoreError",
+            "value": "ignoreError",
+            "platforms": [
+              "app"
+            ],
+            "placeholder": "可选，是否忽略执行异常",
+            "defaultValue": false,
+            "enum": [
+              {
+                "label": "开启",
+                "value": true
+              },
+              {
+                "label": "关闭",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "AndroidBackButton",
+        "value": "AndroidBackButton",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "返回按钮",
+        "mustFill": false
+      },
+      {
+        "label": "AndroidHomeButton",
+        "value": "AndroidHomeButton",
+        "platforms": [
+          "app"
+        ],
+        "placeholder": "回主屏",
+        "mustFill": false
+      },
+      {
+        "label": "flightMockOpen",
+        "value": "flightMockOpen",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "开启指定机票mock",
+        "mustFill": true
+      },
+      {
+        "label": "flightMockClose",
+        "value": "flightMockClose",
+        "platforms": [
+          "app",
+          "web"
+        ],
+        "placeholder": "关闭当前生效机票mock",
+        "mustFill": false
+      }
+    ],
+    "interactConfig": {
+      "set_cid": {
+        "label": "设置cid",
+        "children": {
+          "cid": {
+            "label": "cid",
+            "type": "input",
+            "placeholder": "请输入cid",
+            "required": true
+          }
+        }
+      },
+      "get_cid": {
+        "label": "获取cid",
+        "children": {}
+      },
+      "get_vid": {
+        "label": "获取vid",
+        "children": {}
+      },
+      "get_coordinate": {
+        "label": "获取经纬度",
+        "children": {}
+      },
+      "set_coordinate": {
+        "label": "设置经纬度",
+        "children": {
+          "longitude": {
+            "label": "经度",
+            "type": "input",
+            "placeholder": "请输入经度",
+            "defaultValue": "121.47506199999998",
+            "required": true
+          },
+          "latitude": {
+            "label": "纬度",
+            "type": "input",
+            "placeholder": "请输入纬度",
+            "defaultValue": "31.219150000000013",
+            "required": true
+          }
+        }
+      },
+      "get_network": {
+        "label": "获取网络环境",
+        "children": {}
+      },
+      "get_device_profile": {
+        "label": "获取设备信息",
+        "children": {}
+      },
+      "set_abtest": {
+        "label": "设置ABTest实验",
+        "children": {
+          "abtest": {
+            "required": true,
+            "label": "实验信息",
+            "type": "config",
+            "placeholder": "请输入实验信息",
+            "tooltip": "key为实验号，value为实验版本",
+            "keyType": "input",
+            "keyPlaceholder": "请输入实验号",
+            "valueType": "select",
+            "valuePlaceholder": "请选择实验版本",
+            "valueOptions": [
+              {
+                "label": "A",
+                "value": "A"
+              },
+              {
+                "label": "B",
+                "value": "B"
+              },
+              {
+                "label": "C",
+                "value": "C"
+              },
+              {
+                "label": "D",
+                "value": "D"
+              },
+              {
+                "label": "E",
+                "value": "E"
+              },
+              {
+                "label": "F",
+                "value": "F"
+              },
+              {
+                "label": "G",
+                "value": "G"
+              },
+              {
+                "label": "H",
+                "value": "H"
+              }
+            ]
+          }
+        }
+      },
+      "get_abtest": {
+        "label": "获取ABTest实验",
+        "children": {
+          "args": {
+            "label": "ABTest实验号",
+            "type": "list",
+            "placeholder": "请输入ABTest实验号，例如：191210_FLT_1210g",
+            "listType": "json"
+          }
+        }
+      },
+      "user_login": {
+        "label": "登录（密码）",
+        "children": {
+          "uid": {
+            "label": "用户uid",
+            "type": "input",
+            "placeholder": "请输入用户uid",
+            "defaultValue": "",
+            "required": true
+          },
+          "pwd": {
+            "label": "密码",
+            "type": "input",
+            "placeholder": "请输入密码",
+            "defaultValue": "",
+            "required": true
+          }
+        }
+      },
+      "user_logout": {
+        "label": "登出",
+        "children": {}
+      },
+      "get_user_auth": {
+        "label": "获取用户auth",
+        "children": {}
+      },
+      "get_user_uid": {
+        "label": "获取用户uid",
+        "children": {}
+      },
+      "user_info": {
+        "label": "获取用户信息",
+        "children": {}
+      },
+      "get_axe_info": {
+        "label": "获取无障碍信息",
+        "children": {}
+      },
+      "get_shark_info": {
+        "label": "获取无障碍信息",
+        "children": {}
+      }
+    }
+  }
+}

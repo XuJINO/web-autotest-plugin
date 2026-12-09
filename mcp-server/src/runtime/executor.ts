@@ -1,0 +1,245 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { parseCaseYaml, normalizeMeta } from '../lib/yaml_contract_registry.js';
+import {
+  CdpClient,
+  openPage,
+  navigate,
+  evaluate,
+  screenshot,
+  setViewport,
+  setUserAgent,
+  click,
+  fill,
+  assertCondition,
+  resolveEndpoint,
+} from './cdp.js';
+
+export type StepOutcome = {
+  index: number;
+  keyword: string;
+  description: string;
+  status: 'passed' | 'failed';
+  durationMs: number;
+  actual?: string;
+  expected?: string;
+  screenshot?: string;
+  error?: string;
+};
+
+export type RunOutcome = {
+  status: 'passed' | 'failed' | 'error';
+  caseName: string;
+  platform: string;
+  url: string;
+  startedAt: string;
+  finishedAt: string;
+  steps: StepOutcome[];
+  error?: string;
+};
+
+/** 从 flow 项里取 [{keyword, value, params}]。 */
+export function readFlow(caseYaml: string): { name: string; platform: string; url: string; steps: { keyword: string; value?: unknown; params: Record<string, unknown> }[] } {
+  const root = parseCaseYaml(caseYaml);
+  const meta = normalizeMeta(root.meta) ?? {};
+  const name = typeof meta.name === 'string' && meta.name.trim() ? meta.name.trim() : '未命名用例';
+  const platform = typeof meta.platform === 'string' ? meta.platform : 'Web';
+
+  const starter = (root.tripStarter ?? {}) as Record<string, unknown>;
+  const jump = starter.config_jump_url;
+  let url = '';
+  if (typeof jump === 'string') {
+    try {
+      url = (JSON.parse(jump) as { url?: string }).url ?? '';
+    } catch {
+      url = jump;
+    }
+  } else if (jump && typeof jump === 'object') {
+    url = String((jump as { url?: unknown }).url ?? '');
+  }
+  if (!url) throw new Error('用例缺少 tripStarter.config_jump_url，无法确定入口地址');
+
+  const tasks = Array.isArray(root.tasks) ? root.tasks : [];
+  const flow = Array.isArray((tasks[0] as { flow?: unknown[] })?.flow) ? ((tasks[0] as { flow: unknown[] }).flow) : [];
+  const steps = flow.map((raw) => {
+    const item = (raw ?? {}) as Record<string, unknown>;
+    const keyword = Object.keys(item).find((key) => !['_env', 'stepKey', 'templateId', 'refStepId'].includes(key)) ?? '';
+    const value = item[keyword];
+    const params: Record<string, unknown> = {};
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      Object.assign(params, value as Record<string, unknown>);
+    }
+    for (const [key, val] of Object.entries(item)) {
+      if (key !== keyword) params[key] = val;
+    }
+    return {
+      keyword,
+      value: value && typeof value === 'object' ? undefined : (value as unknown),
+      params,
+    };
+  });
+  return { name, platform, url, steps };
+}
+
+type RunOptions = {
+  caseYaml: string;
+  /** 截图输出目录；不传则不落盘（只在返回结果里给 base64 大小） */
+  artifactDir?: string;
+  viewport?: { width: number; height: number };
+  userAgent?: string;
+  /** 允许访问的 origin 白名单；给空数组表示不限制（离线自测） */
+  allowedOrigins?: string[];
+  env?: NodeJS.ProcessEnv;
+};
+
+export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
+  const { caseYaml, artifactDir, viewport, userAgent, allowedOrigins, env = process.env } = options;
+  const startedAt = new Date().toISOString();
+  const parsed = readFlow(caseYaml);
+  const origin = new URL(parsed.url).origin;
+  if (allowedOrigins && allowedOrigins.length > 0 && !allowedOrigins.includes(origin)) {
+    throw new Error(`入口地址 ${origin} 不在白名单内：${allowedOrigins.join('、')}`);
+  }
+
+  const endpoint = resolveEndpoint(env);
+  const client = await CdpClient.connect(endpoint);
+  const dir = artifactDir ? resolve(artifactDir) : '';
+  if (dir) await mkdir(dir, { recursive: true });
+
+  const steps: StepOutcome[] = [];
+  let finalStatus: RunOutcome['status'] = 'passed';
+  let fatalError: string | undefined;
+  let page: { sessionId: string; targetId: string } | null = null;
+
+  try {
+    page = await openPage(client, parsed.url);
+    if (viewport) await setViewport(client, page.sessionId, viewport.width, viewport.height);
+    if (userAgent) await setUserAgent(client, page.sessionId, userAgent);
+
+    for (let index = 0; index < parsed.steps.length; index++) {
+      const step = parsed.steps[index];
+      const begin = Date.now();
+      const outcome: StepOutcome = {
+        index,
+        keyword: step.keyword,
+        description: describeStep(step.keyword, step.value, step.params),
+        status: 'passed',
+        durationMs: 0,
+      };
+      try {
+        await performStep(client, page.sessionId, step, origin, outcome);
+      } catch (error) {
+        outcome.status = 'failed';
+        outcome.error = error instanceof Error ? error.message : String(error);
+        if (step.keyword.includes('Assert')) finalStatus = 'failed';
+        else finalStatus = 'error';
+      }
+      outcome.durationMs = Date.now() - begin;
+      if (dir) {
+        const file = join(dir, `step-${String(index + 1).padStart(2, '0')}.png`);
+        await writeFile(file, Buffer.from(await screenshot(client, page.sessionId), 'base64')).catch(() => {});
+        outcome.screenshot = file;
+      }
+      steps.push(outcome);
+      if (outcome.status === 'failed') break;
+    }
+  } catch (error) {
+    finalStatus = 'error';
+    fatalError = error instanceof Error ? error.message : String(error);
+  } finally {
+    if (page) await client.send('Target.closeTarget', { targetId: page.targetId }).catch(() => {});
+    client.close();
+  }
+
+  return {
+    status: finalStatus,
+    caseName: parsed.name,
+    platform: parsed.platform,
+    url: parsed.url,
+    startedAt,
+    finishedAt: new Date().toISOString(),
+    steps,
+    error: fatalError,
+  };
+}
+
+function describeStep(keyword: string, value: unknown, params: Record<string, unknown>): string {
+  const selector = typeof params.selector === 'string' ? params.selector : undefined;
+  const text = typeof value === 'string' ? value : '';
+  if (keyword === 'navigate' || keyword === 'aiNavigate') return `访问 ${text}`;
+  if (keyword === 'aiInput' || keyword === 'input') return `在 ${selector ?? '输入框'} 输入 ${text}`;
+  if (keyword === 'click' || keyword === 'aiTap') return selector ? `点击 ${selector}` : `点击「${text}」`;
+  if (keyword.includes('Assert')) return `验证 ${text || selector || ''}`;
+  if (keyword === 'sleep') return `等待 ${text}ms`;
+  return `${keyword}${text ? `：${text}` : ''}`;
+}
+
+/**
+ * 取定位器。平台参数名是 xpath / locate（没有 selector），
+ * 但手写用例常写 selector，这里统一接受，避免生成端与执行端约定不一致。
+ */
+function pickLocator(params: Record<string, unknown>): string | undefined {
+  for (const key of ['selector', 'xpath', 'locate']) {
+    const value = params[key];
+    if (typeof value === 'string' && value.trim() !== '') return value.trim();
+  }
+  return undefined;
+}
+
+async function performStep(
+  client: CdpClient,
+  sessionId: string,
+  step: { keyword: string; value?: unknown; params: Record<string, unknown> },
+  origin: string,
+  outcome: StepOutcome,
+): Promise<void> {
+  const selector = pickLocator(step.params);
+
+  if (step.keyword === 'navigate' || step.keyword === 'aiNavigate') {
+    const raw = String(step.value ?? '');
+    const target = new URL(raw, origin);
+    if (target.origin !== origin) throw new Error(`禁止访问白名单外地址：${target.origin}`);
+    await navigate(client, sessionId, target.href);
+    outcome.actual = String(await evaluate(client, sessionId, 'location.href'));
+    return;
+  }
+  if (step.keyword === 'sleep') {
+    const ms = Number(step.value ?? 1000);
+    await new Promise((done) => setTimeout(done, Number.isFinite(ms) ? ms : 1000));
+    return;
+  }
+  if (step.keyword === 'click' || step.keyword === 'aiTap') {
+    outcome.actual = await click(client, sessionId, selector, selector ? undefined : String(step.value ?? ''));
+    return;
+  }
+  if (step.keyword === 'aiInput' || step.keyword === 'input') {
+    if (!selector) throw new Error(`${step.keyword} 需要 selector 参数`);
+    outcome.actual = await fill(client, sessionId, selector, String(step.value ?? ''));
+    return;
+  }
+  if (step.keyword === 'aiScroll' || step.keyword === 'scroll') {
+    await evaluate(client, sessionId, 'window.scrollBy(0, 500)');
+    return;
+  }
+  if (step.keyword === 'aiExecuteScript') {
+    outcome.actual = String(await evaluate(client, sessionId, String(step.value ?? '')));
+    return;
+  }
+  if (step.keyword.includes('Assert')) {
+    // 生成端会把 expected 合进主值（形如「条件：min:2」），也兼容手写 expected 参数。
+    const fromParam = typeof step.params.expected === 'string' ? step.params.expected : undefined;
+    const mainValue = typeof step.value === 'string' ? step.value : '';
+    const fromMain = mainValue.includes('：') ? mainValue.split('：').pop()?.trim() : undefined;
+    const expected = fromParam ?? fromMain;
+    outcome.expected = expected ?? mainValue;
+    const { passed, actual } = await assertCondition(client, sessionId, selector, expected);
+    outcome.actual = actual;
+    if (!passed) throw new Error(`断言未通过：${actual}`);
+    return;
+  }
+  if (step.keyword === 'aiQuery') {
+    outcome.actual = String(await evaluate(client, sessionId, `document.body.innerText.slice(0, 500)`));
+    return;
+  }
+  throw new Error(`离线执行暂不支持步骤关键字 ${step.keyword}。可改为 click / aiInput / aiAssert / aiExecuteScript / sleep。`);
+}

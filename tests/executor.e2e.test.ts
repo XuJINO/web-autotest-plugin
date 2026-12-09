@@ -1,0 +1,106 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, existsSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { emitWebYaml } from '../mcp-server/src/lib/yaml_emit.ts';
+import { runWebCase } from '../mcp-server/src/runtime/executor.ts';
+
+/**
+ * 用一个本地静态页 + 真实 Chrome 验证执行器全链路。
+ * 找不到 Chrome 时跳过（不假通过）。
+ */
+function findChrome() {
+  const candidates = [
+    `${process.env.PROGRAMFILES}\\Google\\Chrome\\Application\\chrome.exe`,
+    `${process.env['PROGRAMFILES(X86)']}\\Google\\Chrome\\Application\\chrome.exe`,
+    `${process.env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe`,
+  ].filter(Boolean);
+  return candidates.find((path) => existsSync(path)) ?? null;
+}
+
+const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>测试页</title></head>
+<body>
+  <input id="city" />
+  <input id="keyword" />
+  <button id="go" onclick="document.getElementById('result').innerText='已搜索';document.getElementById('list').innerHTML='<li class=card>酒店A</li><li class=card>酒店B</li>'">搜索</button>
+  <div id="result"></div>
+  <ul id="list"></ul>
+</body></html>`;
+
+test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async (t) => {
+  const chrome = findChrome();
+  if (!chrome) {
+    t.skip('未找到 Chrome，跳过真实浏览器执行测试');
+    return;
+  }
+
+  const server = createServer((_req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(PAGE);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  const userDataDir = mkdtempSync(join(tmpdir(), 'dsh-cdp-'));
+  const chromeProc = spawn(chrome, [
+    '--headless=new',
+    '--remote-debugging-port=0',
+    `--user-data-dir=${userDataDir}`,
+    '--no-first-run',
+    '--no-default-browser-check',
+    'about:blank',
+  ], { stdio: ['ignore', 'pipe', 'pipe'] });
+
+  // 从 stderr 里读 DevTools 实际端口
+  const endpoint = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('等待 Chrome 调试端口超时')), 20000);
+    let buffer = '';
+    chromeProc.stderr.on('data', (chunk) => {
+      buffer += String(chunk);
+      const match = buffer.match(/DevTools listening on (ws:\/\/\S+)/);
+      if (match) {
+        clearTimeout(timer);
+        resolve(match[1]);
+      }
+    });
+    chromeProc.on('exit', () => {
+      clearTimeout(timer);
+      reject(new Error('Chrome 提前退出'));
+    });
+  });
+
+  try {
+    const { yaml } = emitWebYaml({
+      caseName: '本地页执行验证',
+      aiModelName: 'qwen3-vl-plus',
+      platform: 'Web',
+      url: `${baseUrl}/`,
+      steps: [
+        { keyword: 'aiInput', value: '上海', params: { locate: '#city' } },
+        { keyword: 'aiTap', value: '搜索按钮', params: { selector: '#go' } },
+        { keyword: 'aiAssert', value: '结果列表至少两个', params: { selector: '.card', expected: 'min:2' } },
+      ],
+    });
+
+    const artifactDir = mkdtempSync(join(tmpdir(), 'dsh-artifacts-'));
+    const outcome = await runWebCase({
+      caseYaml: yaml,
+      artifactDir,
+      viewport: { width: 1280, height: 800 },
+      env: { ...process.env, TRIPTEST_CDP_ENDPOINT: endpoint },
+    });
+
+    assert.equal(outcome.status, 'passed', JSON.stringify(outcome, null, 2));
+    assert.equal(outcome.steps.length, 3);
+    assert.ok(outcome.steps.every((step) => step.status === 'passed'));
+    const shots = readdirSync(artifactDir).filter((name) => name.endsWith('.png'));
+    assert.equal(shots.length, 3, `应生成 3 张截图，实际 ${shots.length}`);
+  } finally {
+    chromeProc.kill();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

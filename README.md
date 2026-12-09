@@ -1,0 +1,82 @@
+# dsh-web-case-plugin
+
+面向 Web/H5 UI 自动化用例的 DeepSeek Harness（dsh）插件，包含一个技能和一个 MCP 服务。
+
+**不依赖任何内网接口，不需要登录，不需要填工号。** 开箱即可生成、校验 Web/H5 用例 YAML，并交给 dsh 内置浏览器执行。
+
+## 能做什么
+
+| 能力 | 是否需要外网 | 说明 |
+|---|---|---|
+| 查询 YAML 契约（步骤关键字、启动参数） | 否 | 读随包结构快照 |
+| 生成 Web/H5 用例 YAML | 否 | 纯本地 |
+| 三层校验（语法 / 结构 / 步骤参数） | 否 | 纯本地 |
+| 在 dsh 内置浏览器执行用例 | 否 | 标准 CDP |
+| 写平台数据（建项目 / 存用例 / 建任务） | **不支持** | 需外部平台接口，本插件不做 |
+
+只处理 **Web 和 H5**。Android / iOS / HarmonyOS 不在范围内，会被明确拒绝，不假装支持。
+
+## 快速开始
+
+```powershell
+npm install
+npm run build
+npm test
+```
+
+接入 dsh 的配置见 [dsh/README.md](dsh/README.md)。
+
+## MCP 工具
+
+| 工具 | 用途 |
+|---|---|
+| `get_web_yaml_contract` | 取 Web/H5 契约：可用步骤关键字、可写启动参数、模板 |
+| `validate_web_yaml` | 三层校验，返回 errors / warnings |
+| `emit_web_yaml` | 由步骤生成用例 YAML |
+| `list_web_step_keywords` | 列出该端可用步骤关键字 |
+| `check_browser_endpoint` | 检查浏览器调试端点 |
+| `run_web_case` | 在 dsh 内置浏览器执行并逐步截图 |
+
+## 设计取舍
+
+| 项目 | 做法 | 原因 |
+|---|---|---|
+| `meta.owner` | **不生成、不校验** | 本地执行没有「当前用户」概念 |
+| `meta.aiModelName` | 保留为建议字段 | 有实际语义，且保持 YAML 结构完整 |
+| MCP 框架 | 官方 `@modelcontextprotocol/sdk` | 只依赖公共包，无私有依赖 |
+| 接口数据 | 随包结构快照 + 可选自建网关 | 无网关也能完整校验 |
+| 网关地址 | 全部读环境变量 | 不绑定任何固定地址 |
+| 平台范围 | 仅 Web/H5 | 按需求收窄 |
+| 浏览器 | 标准 CDP | 对接 dsh 内置浏览器 |
+
+## 目录
+
+```text
+mcp-server/
+  src/lib/        纯本地逻辑（YAML 契约、校验、步骤、启动参数、结构评分）
+  src/runtime/    运行时（配置加载、CDP 客户端、执行器）
+  src/tools/      MCP 工具注册
+  fixtures/       operator/config 结构快照
+skills/
+  triptest-web-case/  技能说明
+dsh/              接入配置与说明
+tests/            单元测试 + 真实浏览器端到端测试
+```
+
+## 环境变量
+
+全部可选，不配也能用（默认读随包快照）：
+
+| 变量 | 说明 |
+|---|---|
+| `TRIPTEST_CDP_ENDPOINT` | 执行用例时的浏览器调试端点，如 `http://127.0.0.1:9222` |
+| `TRIPTEST_GATEWAY_BASE_URL` | 自建网关地址（可选） |
+| `TRIPTEST_GATEWAY_TOKEN` | 网关 Bearer token（可选） |
+| `TRIPTEST_OPERATOR_CONFIG_FILE` | 指定一份 operator/config 返回体 |
+| `TRIPTEST_OPERATOR_CONFIG_SOURCE` | 设为 `live` 强制走网关 |
+
+## 已知限制
+
+- 执行器支持 `navigate` / `click` / `aiTap` / `aiInput` / `aiAssert` / `aiExecuteScript` / `aiScroll` / `aiQuery` / `sleep`；其它关键字会明确报「离线执行暂不支持」，不会静默跳过。
+- `aiInput` / `aiTap` 依赖选择器或文本定位，不走视觉模型。纯视觉驱动的语义动作需自行接入模型，本插件未实现。
+- 随包快照只保留结构与字段规则，业务取值已清空；需要真实取值时用 `TRIPTEST_OPERATOR_CONFIG_FILE` 指向自己的快照。
