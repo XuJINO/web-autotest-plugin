@@ -11,7 +11,7 @@ import type { StepKeyword } from '../lib/step_options.js';
  * meta 写成 YAML 数组（与平台导出的用例一致），不是对象。
  */
 
-export const WEB_SUPPORTED_STARTER_KEYS = ['config_jump_url', 'viewportWidth', 'viewportHeight', 'userAgent'] as const;
+export const WEB_SUPPORTED_STARTER_KEYS = ['entry_url', 'viewportWidth', 'viewportHeight', 'userAgent'] as const;
 
 export type StarterFormat = 'json' | 'flat';
 export type StarterFormats = Record<string, StarterFormat>;
@@ -32,7 +32,7 @@ export type EmitWebYamlInput = {
   appId?: string | number;
   platform?: CanonicalPlatform | string;
   steps: WebStep[];
-  /** 顶层 tripStarter，至少给 config_jump_url 或 url */
+  /** 顶层 webStarter，至少给 entry_url 或 url */
   starter?: Record<string, unknown>;
   url?: string;
   mainCaseId?: string | number;
@@ -51,7 +51,7 @@ export function normalizeWebPlatform(platform: string | undefined): 'Web' | 'H5'
 function serializeJumpUrl(value: unknown): string {
   if (typeof value === 'string') {
     const text = value.trim();
-    if (!text) throw new Error('tripStarter.config_jump_url 的 url 不能为空');
+    if (!text) throw new Error('webStarter.entry_url 的 url 不能为空');
     // 已经是 JSON 字符串就原样保留
     if (text.startsWith('{')) {
       JSON.parse(text);
@@ -61,7 +61,7 @@ function serializeJumpUrl(value: unknown): string {
   }
   const object = value as { url?: unknown } | null;
   if (!object || typeof object !== 'object' || typeof object.url !== 'string' || !object.url.trim()) {
-    throw new Error('tripStarter.config_jump_url 需要 {"url":"http(s)://..."}');
+    throw new Error('webStarter.entry_url 需要 {"url":"http(s)://..."}');
   }
   return JSON.stringify({ url: object.url.trim() });
 }
@@ -82,13 +82,13 @@ export function buildWebTripStarter(
   starter: Record<string, unknown>,
   { formats = {}, url }: { formats?: StarterFormats; url?: string } = {},
 ): Record<string, unknown> {
-  const { config_jump_url: jump, url: inlineUrl, url_ext: _ignored, ...rest } = starter;
+  const { entry_url: jump, url: inlineUrl, url_ext: _ignored, ...rest } = starter;
   if ('package_name' in rest) {
-    throw new Error('Web / H5 用例不写 tripStarter.package_name（WEB_NATIVE_FIELD_FORBIDDEN）');
+    throw new Error('Web / H5 用例不写 webStarter.package_name（WEB_NATIVE_FIELD_FORBIDDEN）');
   }
-  const result: Record<string, unknown> = { config_jump_url: serializeJumpUrl(jump ?? inlineUrl ?? url) };
+  const result: Record<string, unknown> = { entry_url: serializeJumpUrl(jump ?? inlineUrl ?? url) };
   for (const [key, value] of Object.entries(rest)) {
-    if (key === 'tripStarter' || value === undefined) continue;
+    if (key === 'webStarter' || value === undefined) continue;
     result[key] = serializeStarterValue(key, value, formats);
   }
   return result;
@@ -192,7 +192,7 @@ export function emitWebYaml(input: EmitWebYamlInput): EmitWebYamlResult {
 
   const doc: Record<string, unknown> = { meta: metaEntries };
   if (goal) doc.goal = goal;
-  doc.tripStarter = buildWebTripStarter(starter, { formats, url });
+  doc.webStarter = buildWebTripStarter(starter, { formats, url });
   doc.tasks = [
     {
       name: caseName,
@@ -212,12 +212,12 @@ export function precheckWebYaml(yamlText: string): PrecheckProblem[] {
   if (!/^\s*-?\s*aiModelName:/m.test(yamlText)) {
     problems.push({ code: 'AI_MODEL_NAME_MISSING', message: 'aiModelName 缺失' });
   }
-  if (!/^\s*tripStarter:/m.test(yamlText)) problems.push({ code: 'TRIP_STARTER_MISSING', message: '缺少 tripStarter' });
-  if (!/config_jump_url/.test(yamlText)) {
-    problems.push({ code: 'JUMP_URL_MISSING', message: 'Web/H5 用例缺少 tripStarter.config_jump_url' });
+  if (!/^\s*webStarter:/m.test(yamlText)) problems.push({ code: 'STARTER_MISSING', message: '缺少 webStarter' });
+  if (!/entry_url/.test(yamlText)) {
+    problems.push({ code: 'JUMP_URL_MISSING', message: 'Web/H5 用例缺少 webStarter.entry_url' });
   }
   if (/^\s*package_name:/m.test(yamlText)) {
-    problems.push({ code: 'WEB_NATIVE_FIELD_FORBIDDEN', message: 'Web/H5 用例不应出现 tripStarter.package_name' });
+    problems.push({ code: 'WEB_NATIVE_FIELD_FORBIDDEN', message: 'Web/H5 用例不应出现 webStarter.package_name' });
   }
   if (!/^\s*tasks:/m.test(yamlText)) problems.push({ code: 'TASKS_MISSING', message: '缺少 tasks' });
   return problems;

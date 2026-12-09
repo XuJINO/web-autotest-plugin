@@ -1,7 +1,7 @@
 {
   "data": {
     "startConfig": {
-      "config_dict": {
+      "param_01": {
         "label": "自定义配置",
         "scenes": [
           "startup",
@@ -36,7 +36,7 @@
           }
         }
       },
-      "config_logout": {
+      "param_02": {
         "label": "账号登出",
         "scenes": [
           "startup",
@@ -70,7 +70,7 @@
           }
         }
       },
-      "config_uid_login_info": {
+      "param_03": {
         "label": "登录（密码）",
         "scenes": [
           "startup",
@@ -168,7 +168,7 @@
           }
         }
       },
-      "config_12306_login_info": {
+      "param_04": {
         "label": "12306登录",
         "scenes": [
           "startup",
@@ -198,7 +198,7 @@
           }
         }
       },
-      "config_uid_login_info_alt": {
+      "param_05": {
         "label": "",
         "scenes": [
           "startup",
@@ -225,7 +225,7 @@
           }
         }
       },
-      "config_email_login_info": {
+      "param_06": {
         "label": "登录（email）",
         "scenes": [
           "startup",
@@ -252,7 +252,7 @@
           }
         }
       },
-      "config_ticket_login_info": {
+      "param_07": {
         "label": "登录（ticket）",
         "scenes": [
           "startup",
@@ -307,7 +307,7 @@
           }
         }
       },
-      "config_init_network": {
+      "param_08": {
         "label": "设置网络环境",
         "scenes": [
           "startup",
@@ -454,7 +454,7 @@
           }
         }
       },
-      "config_jump_url": {
+      "param_09": {
         "label": "启动跳转URL",
         "scenes": [
           "startup",
@@ -533,7 +533,7 @@
           }
         }
       },
-      "create_pay_order_link": {
+      "param_10": {
         "label": "支付创单跳转链接",
         "scenes": [
           "startup",
@@ -569,7 +569,7 @@
           }
         }
       },
-      "config_lock_rn": {
+      "param_11": {
         "label": "设置RN增量",
         "scenes": [
           "startup",
@@ -609,7 +609,7 @@
           }
         }
       },
-      "config_lock_rn_alt": {
+      "param_12": {
         "label": "",
         "scenes": [
           "startup",
@@ -631,7 +631,7 @@
           }
         }
       },
-      "config_set_cid": {
+      "param_13": {
         "label": "设置clientId",
         "scenes": [
           "startup",
@@ -671,7 +671,7 @@
           }
         }
       },
-      "config_init_coordinate": {
+      "param_14": {
         "label": "设置经纬度",
         "scenes": [
           "startup",
@@ -709,7 +709,7 @@
           }
         }
       },
-      "config_set_hotel_mock_key": {
+      "param_15": {
         "label": "设置业务MockKey",
         "scenes": [
           "startup",
@@ -757,7 +757,7 @@
           }
         }
       },
-      "config_set_abtest": {
+      "param_16": {
         "label": "设置ABTest实验",
         "scenes": [
           "startup",
@@ -841,7 +841,7 @@
           }
         }
       },
-      "config_set_mobileconfig": {
+      "param_17": {
         "label": "设置MobileConfig",
         "scenes": [
           "startup",
@@ -884,7 +884,7 @@
           }
         }
       },
-      "config_init_locale": {
+      "param_18": {
         "label": "设置初始化语言与国家",
         "scenes": [
           "startup",
@@ -911,7 +911,7 @@
           }
         }
       },
-      "config_currency_switch": {
+      "param_19": {
         "label": "设置货币信息",
         "scenes": [
           "startup",
@@ -936,7 +936,7 @@
           }
         }
       },
-      "config_shark_edit": {
+      "param_20": {
         "label": "Shark编辑模式开关",
         "scenes": [
           "startup",
@@ -974,7 +974,7 @@
           }
         }
       },
-      "config_debug_func": {
+      "param_21": {
         "label": "Debug工具浮层开关",
         "scenes": [
           "startup",
@@ -1021,7 +1021,7 @@
           }
         }
       },
-      "config_hide_toast": {
+      "param_22": {
         "label": "Toast开关",
         "scenes": [
           "startup",
@@ -1059,7 +1059,7 @@
           }
         }
       },
-      "config_url_ext": {
+      "param_23": {
         "label": "设置跳转附加参数",
         "scenes": [
           "startup",
@@ -1097,7 +1097,7 @@
           }
         }
       },
-      "config_init_dynamic_font": {
+      "param_24": {
         "label": "EAA动态字体开关",
         "scenes": [
           "startup",
@@ -1129,7 +1129,7 @@
           }
         }
       },
-      "config_set_headers": {
+      "param_25": {
         "label": "设置请求的Headers",
         "scenes": [
           "startup",
@@ -1167,7 +1167,7 @@
           }
         }
       },
-      "config_mini_app": {
+      "param_26": {
         "label": "调起微信小程序",
         "scenes": [
           "startup",
@@ -1234,7 +1234,7 @@
           }
         }
       },
-      "config_debug_switch": {
+      "param_27": {
         "label": "微信调试开关",
         "scenes": [
           "startup",
@@ -1267,7 +1267,7 @@
           }
         }
       },
-      "config_traffic_playback": {
+      "param_28": {
         "label": "设置端侧mock",
         "scenes": [
           "startup",
@@ -1310,7 +1310,7 @@
           }
         }
       },
-      "config_dev_tool": {
+      "param_29": {
         "label": "连接devtools平台",
         "scenes": [
           "startup",
@@ -1353,7 +1353,7 @@
           }
         }
       },
-      "config_idfa_setting": {
+      "param_30": {
         "label": "设置idfa",
         "scenes": [
           "startup",
@@ -1380,7 +1380,7 @@
           }
         }
       },
-      "config_theme": {
+      "param_31": {
         "label": "设置主题",
         "scenes": [
           "startup",
@@ -1416,7 +1416,7 @@
           }
         }
       },
-      "config_hide_modal": {
+      "param_32": {
         "label": "弹窗开关",
         "scenes": [
           "startup",
@@ -1448,7 +1448,7 @@
           }
         }
       },
-      "config_grant_all_permissions": {
+      "param_33": {
         "label": "App所需系统权限申请",
         "scenes": [
           "startup",
@@ -1483,7 +1483,7 @@
           }
         }
       },
-      "config_tti_event_delay": {
+      "param_34": {
         "label": "TTI事件延迟",
         "scenes": [
           "startup",
@@ -1504,7 +1504,7 @@
           }
         }
       },
-      "config_time_format": {
+      "param_35": {
         "label": "时制切换",
         "scenes": [
           "startup",
@@ -1539,7 +1539,7 @@
           }
         }
       },
-      "config_set_time": {
+      "param_36": {
         "label": "设置系统时间",
         "scenes": [
           "startup"
@@ -1611,7 +1611,7 @@
           }
         }
       },
-      "cookie": {
+      "param_37": {
         "label": "Cookie",
         "scenes": [
           "startup"
@@ -1658,7 +1658,7 @@
           }
         }
       },
-      "location": {
+      "param_38": {
         "label": "模拟地理位置",
         "scenes": [
           "startup"
@@ -1851,7 +1851,7 @@
           }
         }
       },
-      "bind_api_case": {
+      "param_39": {
         "label": "绑定API用例",
         "scenes": [
           "startup",
@@ -1893,7 +1893,7 @@
           }
         }
       },
-      "bds": {
+      "param_40": {
         "label": "设置酒店业务数据",
         "scenes": [
           "startup",
@@ -3745,7 +3745,7 @@
       }
     ],
     "interactConfig": {
-      "set_cid": {
+      "interact_01": {
         "label": "设置cid",
         "children": {
           "cid": {
@@ -3756,19 +3756,19 @@
           }
         }
       },
-      "get_cid": {
+      "interact_02": {
         "label": "获取cid",
         "children": {}
       },
-      "get_vid": {
+      "interact_03": {
         "label": "获取vid",
         "children": {}
       },
-      "get_coordinate": {
+      "interact_04": {
         "label": "获取经纬度",
         "children": {}
       },
-      "set_coordinate": {
+      "interact_05": {
         "label": "设置经纬度",
         "children": {
           "longitude": {
@@ -3787,15 +3787,15 @@
           }
         }
       },
-      "get_network": {
+      "interact_06": {
         "label": "获取网络环境",
         "children": {}
       },
-      "get_device_profile": {
+      "interact_07": {
         "label": "获取设备信息",
         "children": {}
       },
-      "set_abtest": {
+      "interact_08": {
         "label": "设置ABTest实验",
         "children": {
           "abtest": {
@@ -3845,7 +3845,7 @@
           }
         }
       },
-      "get_abtest": {
+      "interact_09": {
         "label": "获取ABTest实验",
         "children": {
           "args": {
@@ -3856,7 +3856,7 @@
           }
         }
       },
-      "user_login": {
+      "interact_10": {
         "label": "登录（密码）",
         "children": {
           "uid": {
@@ -3875,27 +3875,27 @@
           }
         }
       },
-      "user_logout": {
+      "interact_11": {
         "label": "登出",
         "children": {}
       },
-      "get_user_auth": {
+      "interact_12": {
         "label": "获取用户auth",
         "children": {}
       },
-      "get_user_uid": {
+      "interact_13": {
         "label": "获取用户uid",
         "children": {}
       },
-      "user_info": {
+      "interact_14": {
         "label": "获取用户信息",
         "children": {}
       },
-      "get_axe_info": {
+      "interact_15": {
         "label": "获取无障碍信息",
         "children": {}
       },
-      "get_shark_info": {
+      "interact_16": {
         "label": "获取无障碍信息",
         "children": {}
       }

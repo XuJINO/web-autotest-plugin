@@ -45,8 +45,8 @@ export function readFlow(caseYaml: string): { name: string; platform: string; ur
   const name = typeof meta.name === 'string' && meta.name.trim() ? meta.name.trim() : '未命名用例';
   const platform = typeof meta.platform === 'string' ? meta.platform : 'Web';
 
-  const starter = (root.tripStarter ?? {}) as Record<string, unknown>;
-  const jump = starter.config_jump_url;
+  const starter = (root.webStarter ?? {}) as Record<string, unknown>;
+  const jump = starter.entry_url;
   let url = '';
   if (typeof jump === 'string') {
     try {
@@ -57,7 +57,7 @@ export function readFlow(caseYaml: string): { name: string; platform: string; ur
   } else if (jump && typeof jump === 'object') {
     url = String((jump as { url?: unknown }).url ?? '');
   }
-  if (!url) throw new Error('用例缺少 tripStarter.config_jump_url，无法确定入口地址');
+  if (!url) throw new Error('用例缺少 webStarter.entry_url，无法确定入口地址');
 
   const tasks = Array.isArray(root.tasks) ? root.tasks : [];
   const flow = Array.isArray((tasks[0] as { flow?: unknown[] })?.flow) ? ((tasks[0] as { flow: unknown[] }).flow) : [];

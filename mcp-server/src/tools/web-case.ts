@@ -17,7 +17,7 @@ function assertWebPlatform(platform: string): 'Web' | 'H5' {
   const text = String(platform ?? '').trim();
   const match = WEB_PLATFORMS.find((item) => item.toLowerCase() === text.toLowerCase());
   if (!match) {
-    throw new Error(`本插件只处理 Web/H5 用例，收到 platform=${platform}。Android / iOS / HarmonyOS 需使用内网版 TripTest MCP。`);
+    throw new Error(`本插件只处理 Web/H5 用例，收到 platform=${platform}。Android / iOS / HarmonyOS 不在本插件范围内。`);
   }
   return match;
 }
@@ -40,7 +40,7 @@ export function registerWebCaseTools(server: McpServer): void {
     {
       title: '查询 Web/H5 用例 YAML 契约',
       description:
-        '返回 Web 或 H5 用例的 YAML 契约：可用的步骤关键字及其参数、按渠道可写的启动参数（tripStarter）、以及一份可直接照抄的模板。' +
+        '返回 Web 或 H5 用例的 YAML 契约：可用的步骤关键字及其参数、按渠道可写的启动参数（webStarter）、以及一份可直接照抄的模板。' +
         '离线版数据来自随包接口快照或你配置的网关。新建 Web 用例前先调用本工具。',
       inputSchema: {
         platform: z.enum(WEB_PLATFORMS).default('Web').describe('Web 或 H5'),
@@ -74,7 +74,7 @@ export function registerWebCaseTools(server: McpServer): void {
     {
       title: '校验 Web/H5 用例 YAML',
       description:
-        '对 Web 或 H5 用例 YAML 做三层校验（YAML 语法、meta/tripStarter/tasks 结构、flow 步骤关键字与参数），返回 errors 与 warnings。' +
+        '对 Web 或 H5 用例 YAML 做三层校验（YAML 语法、meta/webStarter/tasks 结构、flow 步骤关键字与参数），返回 errors 与 warnings。' +
         'errors 非空表示不能保存；warnings 仅提示。保存前必须调用并通过。',
       inputSchema: {
         yaml: z.string().describe('完整用例 YAML 文本'),
@@ -110,7 +110,7 @@ export function registerWebCaseTools(server: McpServer): void {
         caseName: z.string().describe('用例名称'),
         aiModelName: z.string().default('qwen3-vl-plus').describe('执行用视觉模型名，写入 meta.aiModelName'),
         platform: z.enum(WEB_PLATFORMS).default('Web'),
-        url: z.string().describe('入口地址，写入 tripStarter.config_jump_url'),
+        url: z.string().describe('入口地址，写入 webStarter.entry_url'),
         goal: z.string().optional().describe('用例目标，写入顶层 goal'),
         appId: z.string().optional(),
         steps: z.array(stepSchema).min(1).describe('步骤列表'),

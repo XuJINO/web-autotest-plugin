@@ -103,7 +103,7 @@ export function buildOptimizeRequest(input: OptimizeCaseInput, detailResponse?: 
     throw new Error(`用例 ${input.caseId} 主用例下没有步骤，没有可润色的内容`);
   }
 
-  // 与前端一致：把用例现状整份送进去（含 mockConfig，后端会把它编进 YAML 的 tripStarter 段）
+  // 与前端一致：把用例现状整份送进去（含 mockConfig，后端会把它编进 YAML 的 webStarter 段）
   const body: AnyRecord = { id: detail.id ?? input.caseId, caseStep };
   const caseName = detail.caseName ?? input.caseName ?? "";
   if (caseName) body.caseName = caseName;

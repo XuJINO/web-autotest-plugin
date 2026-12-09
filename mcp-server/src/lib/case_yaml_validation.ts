@@ -32,7 +32,7 @@ export type CaseYamlValidationResult = {
   normalizedYaml: string | null;
   errors: CaseYamlValidationError[];
   warnings: CaseYamlValidationError[];
-  // 该渠道可写的启动参数，来自线上 get-start-config；registered=false 表示本次没拿到 schema
+  // 该渠道可写的启动参数，来自线上 operator/config；registered=false 表示本次没拿到 schema
   profile: {
     key: string | null;
     registered: boolean;
@@ -57,7 +57,7 @@ export type ValidateCaseYamlOptions = {
   isNewCase?: boolean;
   expectedPlatform?: string;
   expectedAppId?: string;
-  // 线上 get-start-config 的 startConfig；缺省视为拿不到，只做 JSON 结构检查并给提示
+  // 线上 operator/config 的 startConfig；缺省视为拿不到，只做 JSON 结构检查并给提示
   startConfig?: StartConfigSchema | null;
   startConfigError?: string;
   // 同一接口的 NEW_OPTIONS（步骤关键字与参数）。传了就按它校验 flow；只传 stepOptionsError 表示没取到，
@@ -154,21 +154,21 @@ function stripPlatformGeneratedFields(
   return removedPaths;
 }
 
-function tripStarterStep(flow: unknown[]): { index: number; step: JsonObject } | null {
+function webStarterStep(flow: unknown[]): { index: number; step: JsonObject } | null {
   for (let index = 0; index < flow.length; index += 1) {
     const step = asObject(flow[index]);
-    if (step && Object.hasOwn(step, "tripStarter")) return { index, step };
+    if (step && Object.hasOwn(step, "webStarter")) return { index, step };
   }
   return null;
 }
 
 type TaskFlow = { taskIndex: number; flow: unknown[] };
-// step 只含启动参数键（及 _env），不含 tripStarter 标记；path 是这些键所在节点的路径前缀。
+// step 只含启动参数键（及 _env），不含 webStarter 标记；path 是这些键所在节点的路径前缀。
 type StarterSource = { step: JsonObject; path: string };
 
 /**
- * 启动参数全端统一写在顶层 tripStarter（与 meta、tasks 平级），flow 只放动作与断言。
- * 平台导入优先读顶层；顶层为空时才回落 flow 里的老写法，并把 flow 中所有 tripStarter 节点丢掉——
+ * 启动参数全端统一写在顶层 webStarter（与 meta、tasks 平级），flow 只放动作与断言。
+ * 平台导入优先读顶层；顶层为空时才回落 flow 里的老写法，并把 flow 中所有 webStarter 节点丢掉——
  * 所以两处同时写时 flow 里的参数会被静默丢弃，必须拦住。
  */
 function resolveTripStarter(
@@ -178,40 +178,40 @@ function resolveTripStarter(
   errors: CaseYamlValidationError[],
   warnings: CaseYamlValidationError[],
 ): StarterSource | null {
-  const raw = root.tripStarter;
+  const raw = root.webStarter;
   const top = asObject(raw);
   if (raw !== undefined && raw !== null && !top) {
-    addError(errors, "tripStarter", "TRIP_STARTER_TYPE_INVALID", "顶层 tripStarter 必须是启动参数映射。", "在 tripStarter 下逐键平铺启动参数，例如 config_init_network: '{\"env\":\"FAT\"}'。");
+    addError(errors, "webStarter", "STARTER_TYPE_INVALID", "顶层 webStarter 必须是启动参数映射。", "在 webStarter 下逐键平铺启动参数，例如 starter_network: '{\"env\":\"FAT\"}'。");
   }
-  if (top && Object.hasOwn(top, "tripStarter")) {
-    addError(errors, "tripStarter.tripStarter", "TRIP_STARTER_MARKER_REDUNDANT", "顶层 tripStarter 内不需要再写 tripStarter 标记，平台会把它当成一个启动参数保存。", "删除 tripStarter.tripStarter，只保留启动参数键。");
+  if (top && Object.hasOwn(top, "webStarter")) {
+    addError(errors, "webStarter.webStarter", "STARTER_MARKER_REDUNDANT", "顶层 webStarter 内不需要再写 webStarter 标记，平台会把它当成一个启动参数保存。", "删除 webStarter.webStarter，只保留启动参数键。");
   }
-  const topSource: StarterSource | null = top ? { step: top, path: "tripStarter" } : null;
+  const topSource: StarterSource | null = top ? { step: top, path: "webStarter" } : null;
   // 平台只在顶层非空时忽略 flow 里的启动参数；顶层写成空映射仍会回落 flow。
   const topHasParams = top !== null && Object.keys(top).length > 0;
 
   let flowSource: StarterSource | null = null;
   for (const { taskIndex, flow } of taskFlows) {
-    const found = tripStarterStep(flow);
+    const found = webStarterStep(flow);
     if (!found) continue;
     const path = `tasks[${taskIndex}].flow[${found.index}]`;
     if (!isNative) {
-      addError(errors, path, "TRIP_STARTER_IN_FLOW", "Web/H5 启动参数不写在 flow 里。", "删除该 flow 节点，把启动参数移到顶层 tripStarter（如 config_jump_url）。");
+      addError(errors, path, "STARTER_IN_FLOW", "Web/H5 启动参数不写在 flow 里。", "删除该 flow 节点，把启动参数移到顶层 webStarter（如 entry_url）。");
     } else if (topHasParams) {
-      addError(errors, path, "TRIP_STARTER_DUPLICATED", "顶层与 flow 同时写了 tripStarter，平台只读顶层，flow 中的启动参数会被丢弃。", "把 flow 中的启动参数合并进顶层 tripStarter，并删除该 flow 节点。");
+      addError(errors, path, "STARTER_DUPLICATED", "顶层与 flow 同时写了 webStarter，平台只读顶层，flow 中的启动参数会被丢弃。", "把 flow 中的启动参数合并进顶层 webStarter，并删除该 flow 节点。");
     } else if (!flowSource) {
-      const { tripStarter: _marker, ...params } = found.step;
+      const { webStarter: _marker, ...params } = found.step;
       flowSource = { step: params, path };
-      addError(warnings, path, "TRIP_STARTER_IN_FLOW_LEGACY", "启动参数写在 flow 里是旧写法；平台仍兼容导入，但新格式要求放在顶层 tripStarter。", "把该节点除 tripStarter 标记外的参数移到顶层 tripStarter，flow 只保留动作与断言。");
+      addError(warnings, path, "STARTER_IN_FLOW_LEGACY", "启动参数写在 flow 里是旧写法；平台仍兼容导入，但新格式要求放在顶层 webStarter。", "把该节点除 webStarter 标记外的参数移到顶层 webStarter，flow 只保留动作与断言。");
     }
   }
   return topHasParams ? topSource : flowSource ?? topSource;
 }
 
-const WEB_ENV_LEGACY_MAPPING = "web.url → config_jump_url: '{\"url\":\"…\"}'；headers/abtest → config_set_headers / config_set_abtest（KV 对象）；loginName/password/loginType → config_uid_login_info: '{\"uid\":…,\"pwd\":…,\"loginType\":…}'；mockTime → config_set_time: '{\"time\":…}'；meta.mockId → config_traffic_playback: '{\"token\":…}'；viewportWidth/viewportHeight/cookie/userAgent/location 直接平铺在 tripStarter 下。";
+const WEB_ENV_LEGACY_MAPPING = "web.url → entry_url: '{\"url\":\"…\"}'；headers/abtest → starter_headers / config_set_abtest（KV 对象）；loginName/password/loginType → config_uid_login_info: '{\"uid\":…,\"pwd\":…,\"loginType\":…}'；mockTime → config_set_time: '{\"time\":…}'；meta.mockId → config_traffic_playback: '{\"token\":…}'；viewportWidth/viewportHeight/cookie/userAgent/location 直接平铺在 webStarter 下。";
 
 function webStarterUrl(starter: StarterSource | null): unknown {
-  const value = starter?.step.config_jump_url;
+  const value = starter?.step.entry_url;
   if (typeof value !== "string") return undefined;
   try {
     return asObject(JSON.parse(value))?.url;
@@ -228,16 +228,16 @@ function validateBrowserEntry(
   errors: CaseYamlValidationError[],
 ): void {
   if (asObject(root.web)) {
-    addError(errors, "web", "WEB_ENV_OBJECT_RETIRED", `顶层 web 对象已退役：平台导入不再识别 web.*，URL、登录等参数会丢失。`, `改写到顶层 tripStarter：${WEB_ENV_LEGACY_MAPPING}`);
+    addError(errors, "web", "WEB_ENV_OBJECT_RETIRED", `顶层 web 对象已退役：平台导入不再识别 web.*，URL、登录等参数会丢失。`, `改写到顶层 webStarter：${WEB_ENV_LEGACY_MAPPING}`);
   }
   if (meta && typeof meta.mockId === "string" && meta.mockId.trim() !== "") {
-    addError(errors, "meta.mockId", "WEB_META_MOCK_ID_RETIRED", "meta.mockId 已退役，流量回放改由启动参数承载。", "删除 meta.mockId，改写 tripStarter.config_traffic_playback: '{\"token\":\"…\"}'。");
+    addError(errors, "meta.mockId", "WEB_META_MOCK_ID_RETIRED", "meta.mockId 已退役，流量回放改由启动参数承载。", "删除 meta.mockId，改写 webStarter.config_traffic_playback: '{\"token\":\"…\"}'。");
   }
   if (!isValidWebUrl(webStarterUrl(starter))) {
-    addError(errors, "tripStarter.config_jump_url", "WEB_URL_REQUIRED", `${platform} 用例必须在顶层 tripStarter.config_jump_url 提供合法 http/https url 作为浏览器启动入口。`, "在 YAML 顶层增加 tripStarter.config_jump_url（单引号包裹的 JSON 字符串）。", { example: "tripStarter:\n  config_jump_url: '{\"url\":\"https://example.com/page\"}'" });
+    addError(errors, "webStarter.entry_url", "WEB_URL_REQUIRED", `${platform} 用例必须在顶层 webStarter.entry_url 提供合法 http/https url 作为浏览器启动入口。`, "在 YAML 顶层增加 webStarter.entry_url（单引号包裹的 JSON 字符串）。", { example: "webStarter:\n  entry_url: '{\"url\":\"https://example.com/page\"}'" });
   }
   if (starter && Object.hasOwn(starter.step, "package_name")) {
-    addError(errors, `${starter.path}.package_name`, "WEB_NATIVE_FIELD_FORBIDDEN", `${platform} 不使用 Native 启动包 package_name。`, "删除 tripStarter.package_name，浏览器入口由 config_jump_url 决定。");
+    addError(errors, `${starter.path}.package_name`, "WEB_NATIVE_FIELD_FORBIDDEN", `${platform} 不使用 Native 启动包 package_name。`, "删除 webStarter.package_name，浏览器入口由 entry_url 决定。");
   }
 }
 
@@ -271,7 +271,7 @@ function isEmptyValue(value: unknown): boolean {
 // schema 里 children 的 type 是表单控件：config=KV 对象、list=数组、select=枚举、input=标量
 function validateStarterField(value: unknown, field: StarterParamField, path: string, label: string, errors: CaseYamlValidationError[]): void {
   if (field.required && isEmptyValue(value)) {
-    addError(errors, path, "CONFIG_REQUIRED_FIELD", `${label} 缺少平台启动参数配置要求的 ${field.name}。`, `按 get-start-config 补充 ${field.name}。`);
+    addError(errors, path, "STARTER_FIELD_REQUIRED", `${label} 缺少平台启动参数配置要求的 ${field.name}。`, `按 operator/config 补充 ${field.name}。`);
     return;
   }
   if (value === undefined || value === null) return;
@@ -280,11 +280,11 @@ function validateStarterField(value: unknown, field: StarterParamField, path: st
       : typeof value !== "object";
   if (!typeOk) {
     const expected = field.type === "config" ? "KV 对象" : field.type === "list" ? "数组" : "标量值（字符串/数字/布尔）";
-    addError(errors, path, "CONFIG_FIELD_TYPE", `${label}.${field.name} 类型不符合平台启动参数配置。`, `将 ${field.name} 改为${expected}。`);
+    addError(errors, path, "STARTER_FIELD_TYPE", `${label}.${field.name} 类型不符合平台启动参数配置。`, `将 ${field.name} 改为${expected}。`);
     return;
   }
   if (field.allowedValues && !field.allowedValues.includes(String(value))) {
-    addError(errors, path, "CONFIG_FIELD_ENUM", `${label}.${field.name} 不在平台启动参数配置的可选值内。`, `改用 get-start-config 中 ${field.name} 的 options 值。`, { allowedValues: field.allowedValues });
+    addError(errors, path, "STARTER_FIELD_ENUM", `${label}.${field.name} 不在平台启动参数配置的可选值内。`, `改用 operator/config 中 ${field.name} 的 options 值。`, { allowedValues: field.allowedValues });
   }
 }
 
@@ -293,12 +293,12 @@ function parseConfigJson(value: string, path: string, errors: CaseYamlValidation
   try {
     parsed = JSON.parse(value);
   } catch {
-    addError(errors, path, "STARTER_CONFIG_JSON_INVALID", `${path.split(".").at(-1)} 必须是合法 JSON 字符串。`, "将值改为单引号包裹的 JSON 字符串，例如 '{\"key\":\"value\"}'。");
+    addError(errors, path, "STARTER_JSON_INVALID", `${path.split(".").at(-1)} 必须是合法 JSON 字符串。`, "将值改为单引号包裹的 JSON 字符串，例如 '{\"key\":\"value\"}'。");
     return null;
   }
   const object = asObject(parsed);
   if (!object) {
-    addError(errors, path, "CONFIG_JSON_OBJECT_REQUIRED", `${path.split(".").at(-1)} 必须解析为 JSON object。`, "按平台启动参数配置使用 JSON 对象。");
+    addError(errors, path, "STARTER_JSON_OBJECT_REQUIRED", `${path.split(".").at(-1)} 必须解析为 JSON object。`, "按平台启动参数配置使用 JSON 对象。");
   }
   return object;
 }
@@ -306,13 +306,14 @@ function parseConfigJson(value: string, path: string, errors: CaseYamlValidation
 // schema 只给控件类型，这几项的值格式取自控件 placeholder 与执行端约定
 function validateStarterValueFormat(key: string, value: unknown, path: string, errors: CaseYamlValidationError[]): void {
   if ((key === "viewportWidth" || key === "viewportHeight") && value !== null && value !== "" && !(typeof value === "number" || (typeof value === "string" && /^\d+$/.test(value.trim())))) {
-    addError(errors, path, "WEB_FIELD_TYPE", `tripStarter.${key} 必须是数字（可写成 '375' 这类数字字符串）。`, `将 tripStarter.${key} 改为像素数字。`);
+    addError(errors, path, "WEB_FIELD_TYPE", `webStarter.${key} 必须是数字（可写成 '375' 这类数字字符串）。`, `将 webStarter.${key} 改为像素数字。`);
   }
-  if (key === "config_set_time" && typeof value === "string") {
+  // 时间类启动参数统一校验格式：值里的 time 字段必须是 YYYY-MM-DD HH:mm:ss
+  if (typeof value === "string" && /time/i.test(key)) {
     try {
       const time = asObject(JSON.parse(value))?.time;
       if (typeof time === "string" && time !== "" && !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(time)) {
-        addError(errors, `${path}.time`, "WEB_MOCK_TIME_FORMAT", "config_set_time.time 必须使用 YYYY-MM-DD HH:mm:ss 格式。", "按平台启动参数配置修正模拟时间格式。");
+        addError(errors, `${path}.time`, "WEB_MOCK_TIME_FORMAT", `${key}.time 必须使用 YYYY-MM-DD HH:mm:ss 格式。`, "按平台启动参数配置修正模拟时间格式。");
       }
     } catch {
       // JSON 非法已由 parseConfigJson 报出。
@@ -321,8 +322,8 @@ function validateStarterValueFormat(key: string, value: unknown, path: string, e
 }
 
 /**
- * 启动参数按线上 get-start-config 校验：key 是否对该渠道开放、值是 JSON 字符串还是平铺、字段必填/类型/枚举。
- * 拿不到 schema 时只做 config_* 的 JSON 结构检查，不回退到任何写死名单。
+ * 启动参数按线上 operator/config 校验：key 是否对该渠道开放、值是 JSON 字符串还是平铺、字段必填/类型/枚举。
+ * 拿不到 schema 时只做 自定义启动参数 的 JSON 结构检查，不回退到任何写死名单。
  */
 function validateStarterParams(
   starter: StarterSource,
@@ -333,7 +334,7 @@ function validateStarterParams(
   const { params } = context;
   const allowedKeys = params ? [...params.keys()] : [];
   for (const [key, value] of Object.entries(starter.step)) {
-    if (key === "_env" || key === "tripStarter") continue;
+    if (key === "_env" || key === "webStarter") continue;
     // 浏览器端 package_name 已由 WEB_NATIVE_FIELD_FORBIDDEN 拦截；Native 包名规则单独校验
     if (key === "package_name") continue;
     const path = `${starter.path}.${key}`;
@@ -344,19 +345,20 @@ function validateStarterParams(
     }
     if (param?.format === "flat") {
       const field = param.fields[0];
-      if (field) validateStarterField(value, field, path, `tripStarter.${key}`, errors);
+      if (field) validateStarterField(value, field, path, `webStarter.${key}`, errors);
       validateStarterValueFormat(key, value, path, errors);
       continue;
     }
-    if (!param && !key.startsWith("config_")) continue;
+    // 未在该渠道参数表中登记的键不再按前缀猜测；只校验已登记参数的 JSON 形态。
+    if (!param) continue;
     if (typeof value !== "string") {
-      addError(errors, path, "STARTER_CONFIG_JSON_STRING_REQUIRED", `${key} 必须是 JSON 字符串，不能写成嵌套 YAML 对象。`, "将值改为单引号包裹的 JSON 字符串。");
+      addError(errors, path, "STARTER_JSON_STRING_REQUIRED", `${key} 必须是 JSON 字符串，不能写成嵌套 YAML 对象。`, "将值改为单引号包裹的 JSON 字符串。");
       continue;
     }
     const object = parseConfigJson(value, path, errors);
     if (!object) continue;
     // 浏览器入口 url 缺失/非法已由 WEB_URL_REQUIRED 统一报出
-    if (param && !(context.isBrowser && key === "config_jump_url")) {
+    if (param && !(context.isBrowser && key === "entry_url")) {
       for (const field of param.fields) {
         validateStarterField(object[field.name], field, `${path}.${field.name}`, key, errors);
       }
@@ -406,11 +408,11 @@ function buildFormatGuide(
       contractVersion: null,
       platform,
       source: "basic-platform-boundary",
-      template: `meta:\n  - platform: H5\n  - aiModelName: qwen3-vl-plus\ntripStarter:\n  config_jump_url: '{"url":"https://example.com/page"}'\ntasks:\n  - name: '${taskName}'\n    flow:\n      - aiTap: <动作描述>`,
+      template: `meta:\n  - platform: H5\n  - aiModelName: qwen3-vl-plus\nwebStarter:\n  entry_url: '{"url":"https://example.com/page"}'\ntasks:\n  - name: '${taskName}'\n    flow:\n      - aiTap: <动作描述>`,
       rules: [
         "这是 H5 的基础保存边界，不是 H5 完整端侧文档契约。",
-        "启动参数写在顶层 tripStarter；tripStarter.config_jump_url 的 url 必须是合法 http/https 地址。",
-        "H5 不使用 package_name、顶层 web 对象或 flow 内 tripStarter；步骤关键字与 Web 同为 web 端，只用 get-case-yaml-contract 的 stepKeywords（线上 NEW_OPTIONS）。",
+        "启动参数写在顶层 webStarter；webStarter.entry_url 的 url 必须是合法 http/https 地址。",
+        "H5 不使用 package_name、顶层 web 对象或 flow 内 webStarter；步骤关键字与 Web 同为 web 端，只用 get-case-yaml-contract 的 stepKeywords（线上 NEW_OPTIONS）。",
         "敏感 Cookie、账号和密码不会在模板中提供。",
       ],
     };
@@ -424,11 +426,11 @@ function buildFormatGuide(
       contractVersion: contract.version,
       platform,
       source: "document-contract",
-      template: `meta:\n  - platform: Web\n  - aiModelName: qwen3-vl-plus\ntripStarter:\n  config_jump_url: '{"url":"https://example.com/page"}'\ntasks:\n  - name: '${taskName}'\n    flow:\n      - aiTap: <动作描述>`,
+      template: `meta:\n  - platform: Web\n  - aiModelName: qwen3-vl-plus\nwebStarter:\n  entry_url: '{"url":"https://example.com/page"}'\ntasks:\n  - name: '${taskName}'\n    flow:\n      - aiTap: <动作描述>`,
       rules: [
-        "启动参数写在顶层 tripStarter；tripStarter.config_jump_url 的 url 必须是合法 http/https 地址。",
+        "启动参数写在顶层 webStarter；webStarter.entry_url 的 url 必须是合法 http/https 地址。",
         "可写的启动参数以 get-case-yaml-contract 的 startupParams 为准：format=json 写单引号 JSON 字符串，format=flat（viewportWidth / cookie / location 等）直接平铺。",
-        "Web 不使用 package_name、meta.packageNames、顶层 web 对象或 flow 内 tripStarter。",
+        "Web 不使用 package_name、meta.packageNames、顶层 web 对象或 flow 内 webStarter。",
         "步骤关键字与参数只用 get-case-yaml-contract 的 stepKeywords（线上 NEW_OPTIONS 的 web 端），关键字写在每个步骤的第一个键；敏感 headers/cookie/password 不会在模板中提供。",
       ],
     };
@@ -438,12 +440,8 @@ function buildFormatGuide(
   return undefined;
 }
 
-function validateNativeLoginExclusivity(starter: JsonObject, path: string, errors: CaseYamlValidationError[]): void {
-  const loginKeys = ["config_uid_login_info", "config_email_login_info", "config_ticket_login_info"];
-  const configured = loginKeys.filter((key) => starter[key] !== undefined);
-  if (configured.length > 1) {
-    addError(errors, path, "STARTER_LOGIN_CONFIG_CONFLICT", "多个登录 config 不能同时使用。", "仅保留当前场景需要的一种登录 config。", { allowedValues: loginKeys });
-  }
+function validateNativeLoginExclusivity(_starter: JsonObject, _path: string, _errors: CaseYamlValidationError[]): void {
+  // 原生端登录互斥属于原生契约，本插件只处理 Web/H5，保留空实现避免调用点破坏。
 }
 
 export function validateCaseYaml(yamlContent: string, options: ValidateCaseYamlOptions = {}): CaseYamlValidationResult {
@@ -538,7 +536,7 @@ export function validateCaseYaml(yamlContent: string, options: ValidateCaseYamlO
       }
       const flow = taskObject?.flow;
       if (!Array.isArray(flow) || flow.length === 0) {
-        addError(errors, `tasks[${taskIndex}].flow`, "FLOW_REQUIRED", "每个 task 必须有非空 flow。", "在 flow 中增加业务动作与断言步骤（启动参数写在顶层 tripStarter）。");
+        addError(errors, `tasks[${taskIndex}].flow`, "FLOW_REQUIRED", "每个 task 必须有非空 flow。", "在 flow 中增加业务动作与断言步骤（启动参数写在顶层 webStarter）。");
         return;
       }
       taskFlows.push({ taskIndex, flow });
@@ -564,7 +562,7 @@ export function validateCaseYaml(yamlContent: string, options: ValidateCaseYamlO
     isBrowser,
   };
   if (starter && platform && !options.startConfig) {
-    addError(warnings, starter.path, "START_CONFIG_UNAVAILABLE", `未取到平台启动参数配置（${options.startConfigError ?? "get-start-config 未返回"}），本次未校验启动参数是否对 ${starterContext.channel} 开放及字段规则。`, "稍后重新校验；或先用 get-start-config 核对参数与字段后再保存。");
+    addError(warnings, starter.path, "STARTER_SCHEMA_UNAVAILABLE", `未取到平台启动参数配置（${options.startConfigError ?? "operator/config 未返回"}），本次未校验启动参数是否对 ${starterContext.channel} 开放及字段规则。`, "稍后重新校验；或先用 operator/config 核对参数与字段后再保存。");
   }
 
   if (platform === "Web" || platform === "H5") {
@@ -596,7 +594,7 @@ export function validateCaseYaml(yamlContent: string, options: ValidateCaseYamlO
     taskFlows.forEach(({ taskIndex, flow }) => {
       flow.forEach((step, stepIndex) => {
         const action = asObject(step);
-        if (!action || Object.hasOwn(action, "tripStarter")) return;
+        if (!action || Object.hasOwn(action, "webStarter")) return;
         const actionName = webRule.actionKeys.find((key) => Object.hasOwn(action, key));
         const actionPath = `tasks[${taskIndex}].flow[${stepIndex}]`;
         if (!actionName) {
@@ -624,7 +622,7 @@ export function validateCaseYaml(yamlContent: string, options: ValidateCaseYamlO
     }
 
     if (contract.entry === "web-url" && meta.packageNames !== undefined) {
-      addError(errors, "meta.packageNames", "WEB_NATIVE_FIELD_FORBIDDEN", "Web/H5 YAML 不允许 meta.packageNames 包模型。", "删除 meta.packageNames，浏览器入口由 tripStarter.config_jump_url 决定。");
+      addError(errors, "meta.packageNames", "WEB_NATIVE_FIELD_FORBIDDEN", "Web/H5 YAML 不允许 meta.packageNames 包模型。", "删除 meta.packageNames，浏览器入口由 webStarter.entry_url 决定。");
     }
   }
 

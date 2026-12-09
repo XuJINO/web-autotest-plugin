@@ -6,7 +6,7 @@
  * 就能把 Web/H5 用例的 flow 逐步执行下来并逐步截图。
  *
  * 端点来源（按优先级）：
- *   TRIPTEST_CDP_ENDPOINT  ws://127.0.0.1:9222/devtools/browser/<id>
+ *   WEBUI_CDP_ENDPOINT  ws://127.0.0.1:9222/devtools/browser/<id>
  *   或 http://127.0.0.1:9222  （自动读 /json/version 拿 webSocketDebuggerUrl）
  *
  * 未配置时明确报错，不静默失败。
@@ -14,7 +14,7 @@
 
 const COMMAND_TIMEOUT_MS = 20_000;
 
-export const CDP_ENDPOINT_ENV = 'TRIPTEST_CDP_ENDPOINT';
+export const CDP_ENDPOINT_ENV = 'WEBUI_CDP_ENDPOINT';
 
 export type CdpTarget = { id: string; type: string; url: string; title: string; webSocketDebuggerUrl?: string };
 

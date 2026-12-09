@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import {
   loadOperatorConfig,
   startConfigResult,
-  START_CONFIG_FIXTURE_ENV,
+  OPERATOR_FIXTURE_ENV,
   type OperatorConfigLoadResult,
   type StartConfigLoadResult,
 } from '../lib/start_config.js';
@@ -21,10 +21,10 @@ export type GatewayConfig = {
   token: string;
 };
 
-export const GATEWAY_BASE_URL_ENV = 'TRIPTEST_GATEWAY_BASE_URL';
-export const GATEWAY_TOKEN_ENV = 'TRIPTEST_GATEWAY_TOKEN';
+export const GATEWAY_BASE_URL_ENV = 'WEBUI_GATEWAY_BASE_URL';
+export const GATEWAY_TOKEN_ENV = 'WEBUI_GATEWAY_TOKEN';
 /** 步骤关键字 / 启动参数接口的路径（相对 baseUrl） */
-export const OPERATOR_CONFIG_PATH = '/platform/openapi/midscenejs/operator/config';
+export const OPERATOR_CONFIG_PATH = '/openapi/operator/config';
 
 export function readGatewayConfig(env: NodeJS.ProcessEnv = process.env): GatewayConfig | null {
   const baseUrl = String(env[GATEWAY_BASE_URL_ENV] ?? '').trim();
@@ -66,16 +66,16 @@ function fetchFromGateway(config: GatewayConfig): () => Promise<unknown> {
  * 取 operator/config（启动参数 + 步骤关键字）。
  *
  * 优先级：
- *   1. TRIP_TEST_START_CONFIG_FILE 指定文件（调试 / 已有快照）
- *   2. TRIPTEST_OPERATOR_CONFIG_FILE 指定文件
+ *   1. WEBUI_OPERATOR_CONFIG_FILE 指定文件（调试 / 已有快照）
+ *   2. WEBUI_OPERATOR_CONFIG_FILE 指定文件
  *   3. 随包 fixtures/operator-config.json（默认，离线可用）
- *   4. TRIPTEST_GATEWAY_BASE_URL 指向的内网网关（显式配置才走）
+ *   4. WEBUI_GATEWAY_BASE_URL 指向的内网网关（显式配置才走）
  *
- * 想让网关覆盖随包快照时，设 TRIPTEST_OPERATOR_CONFIG_SOURCE=live。
+ * 想让网关覆盖随包快照时，设 WEBUI_OPERATOR_CONFIG_SOURCE=live。
  */
 export async function loadOperatorConfigForTools(env: NodeJS.ProcessEnv = process.env): Promise<OperatorConfigBundle> {
-  const explicitFixture = env[START_CONFIG_FIXTURE_ENV] || env.TRIPTEST_OPERATOR_CONFIG_FILE;
-  const preferLive = env.TRIPTEST_OPERATOR_CONFIG_SOURCE === 'live';
+  const explicitFixture = env[OPERATOR_FIXTURE_ENV] || env.WEBUI_OPERATOR_CONFIG_FILE;
+  const preferLive = env.WEBUI_OPERATOR_CONFIG_SOURCE === 'live';
   const gateway = readGatewayConfig(env);
 
   const useFixtureFile = (path: string): OperatorConfigBundle => {
@@ -106,7 +106,7 @@ export async function loadOperatorConfigForTools(env: NodeJS.ProcessEnv = proces
 }
 
 export function missingGatewayReason(): string {
-  return `未找到随包接口快照，且未配置内网网关。请设置 ${GATEWAY_BASE_URL_ENV}（可选 ${GATEWAY_TOKEN_ENV}），或用 TRIPTEST_OPERATOR_CONFIG_FILE 指向一份 operator/config 返回体。`;
+  return `未找到随包接口快照，且未配置内网网关。请设置 ${GATEWAY_BASE_URL_ENV}（可选 ${GATEWAY_TOKEN_ENV}），或用 WEBUI_OPERATOR_CONFIG_FILE 指向一份 operator/config 返回体。`;
 }
 
 function bundleFrom(loaded: OperatorConfigLoadResult, source: OperatorConfigSource): OperatorConfigBundle {

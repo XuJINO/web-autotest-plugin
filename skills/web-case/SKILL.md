@@ -1,5 +1,5 @@
 ---
-name: triptest-web-case
+name: web-case
 display-name: Web/H5 用例（离线版）
 description: 在 DeepSeek Harness 里创建、校验并执行 Web/H5 UI 自动化测试用例。用自然语言描述测试场景，生成符合平台 YAML 契约的候选用例，三层校验通过后交给 dsh 内置浏览器逐步执行并逐步截图。适用于「建一条 Web 用例」「这个用例能不能存」「在浏览器里跑一遍这个用例」这类请求。不依赖任何内网接口，也不需要登录。
 license: MIT
@@ -72,7 +72,7 @@ meta:
 `run_web_case` 走标准 CDP，连接 dsh 内置浏览器。执行前先调 `check_browser_endpoint` 确认端点可用：
 
 - 返回 `ok: true`：可以直接执行。
-- 返回 `ok: false` 且 `code: cdp_endpoint_missing`：说明没配置端点。让用户设置 `TRIPTEST_CDP_ENDPOINT`（例如 `http://127.0.0.1:9222`），**不要自己去猜端口或启动浏览器**。
+- 返回 `ok: false` 且 `code: cdp_endpoint_missing`：说明没配置端点。让用户设置 `WEBUI_CDP_ENDPOINT`（例如 `http://127.0.0.1:9222`），**不要自己去猜端口或启动浏览器**。
 
 执行器当前支持的步骤：`navigate` / `click` / `aiTap` / `aiInput` / `aiAssert` / `aiExecuteScript` / `aiScroll` / `aiQuery` / `sleep`。遇到其它关键字会明确报「离线执行暂不支持」，而不是静默跳过。
 
@@ -91,7 +91,7 @@ meta:
 |---|---|
 | `STEP_PARAM_UNSUPPORTED` | 用了该关键字不支持的参数名，多半是把 `selector` 写成参数。改 `xpath`。 |
 | `WEB_ACTION_UNSUPPORTED` | 步骤关键字不在该端可用列表内。先调 `list_web_step_keywords` 看可用值。 |
-| `WEB_URL_REQUIRED` | 缺 `tripStarter.config_jump_url` 或不是合法 http(s) 地址。 |
+| `WEB_URL_REQUIRED` | 缺 `webStarter.entry_url` 或不是合法 http(s) 地址。 |
 | `WEB_NATIVE_FIELD_FORBIDDEN` | Web/H5 用例里出现了 `package_name` / `meta.packageNames`，删掉。 |
 | `cdp_endpoint_missing` | 没配置浏览器端点，见第 5 节。 |
 | `element_not_found` | 执行期找不到元素，检查 `xpath` 是否与真实页面一致。 |

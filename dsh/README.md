@@ -10,7 +10,7 @@
 先构建本插件：
 
 ```powershell
-cd dsh-triptest-plugin
+cd web-autotest-plugin
 npm install
 npm run build
 ```
@@ -25,11 +25,11 @@ dsh 通过 `skill-filesystem` 插件的 `customSkillDirs` 加载技能目录。�
 # cordis.patch.yml 片段
 skill-filesystem:
   customSkillDirs:
-    - D:/path/to/dsh-triptest-plugin/skills
+    - D:/path/to/web-autotest-plugin/skills
   scanDefaultDirs: false
 ```
 
-加载后会话里应能看到 `triptest-web-case` 这个技能。
+加载后会话里应能看到 `web-case` 这个技能。
 
 > 不要把技能目录软链到工作区的 `.dsh/skills` 或 `.agents/skills`：dsh 取消选择技能后会残留，官方推荐用 `customSkillDirs` 直接指定真实目录。
 
@@ -38,17 +38,17 @@ skill-filesystem:
 ```yaml
 # cordis.patch.yml 片段
 mcp-servers:
-  dsh-triptest:
+  web-autotest:
     transport: stdio
     command: node
     args:
-      - D:/path/to/dsh-triptest-plugin/build/index.js
+      - D:/path/to/web-autotest-plugin/build/index.js
     env:
       # 可选：不配也能用，默认读随包 fixtures/operator-config.json
-      TRIPTEST_GATEWAY_BASE_URL: ''
-      TRIPTEST_GATEWAY_TOKEN: ''
+      WEBUI_GATEWAY_BASE_URL: ''
+      WEBUI_GATEWAY_TOKEN: ''
       # 执行用例时的浏览器调试端点（不执行用例可以不配）
-      TRIPTEST_CDP_ENDPOINT: 'http://127.0.0.1:9222'
+      WEBUI_CDP_ENDPOINT: 'http://127.0.0.1:9222'
 ```
 
 接入后应能发现 6 个工具：
@@ -66,14 +66,14 @@ mcp-servers:
 
 | 变量 | 必填 | 说明 |
 |---|---|---|
-| `TRIPTEST_CDP_ENDPOINT` | 执行用例时必填 | 浏览器调试端点，`http://host:port` 或 `ws://...` |
-| `TRIPTEST_GATEWAY_BASE_URL` | 否 | 内网网关地址；不配则用随包快照 |
-| `TRIPTEST_GATEWAY_TOKEN` | 否 | 网关 Bearer token |
-| `TRIPTEST_OPERATOR_CONFIG_FILE` | 否 | 直接指定一份 operator/config 返回体 |
-| `TRIPTEST_OPERATOR_CONFIG_SOURCE` | 否 | 设为 `live` 时强制走网关而不是随包快照 |
-| `TRIP_TEST_START_CONFIG_FILE` | 否 | 与上游同名的 fixture 变量，优先级最高 |
+| `WEBUI_CDP_ENDPOINT` | 执行用例时必填 | 浏览器调试端点，`http://host:port` 或 `ws://...` |
+| `WEBUI_GATEWAY_BASE_URL` | 否 | 内网网关地址；不配则用随包快照 |
+| `WEBUI_GATEWAY_TOKEN` | 否 | 网关 Bearer token |
+| `WEBUI_OPERATOR_CONFIG_FILE` | 否 | 直接指定一份 operator/config 返回体 |
+| `WEBUI_OPERATOR_CONFIG_SOURCE` | 否 | 设为 `live` 时强制走网关而不是随包快照 |
+| `WEBUI_OPERATOR_CONFIG_FILE` | 否 | 与上游同名的 fixture 变量，优先级最高 |
 
-**没有配置网关时不会报错**：默认用随包的 `fixtures/operator-config.json`（44 个启动参数、20 个 Web 步骤关键字），校验与生成功能完整可用。只有执行用例需要 `TRIPTEST_CDP_ENDPOINT`。
+**没有配置网关时不会报错**：默认用随包的 `fixtures/operator-config.json`（44 个启动参数、20 个 Web 步骤关键字），校验与生成功能完整可用。只有执行用例需要 `WEBUI_CDP_ENDPOINT`。
 
 ## 5. 已验证
 

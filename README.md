@@ -58,7 +58,7 @@ mcp-server/
   src/tools/      MCP 工具注册
   fixtures/       operator/config 结构快照
 skills/
-  triptest-web-case/  技能说明
+  web-case/  技能说明
 dsh/              接入配置与说明
 tests/            单元测试 + 真实浏览器端到端测试
 ```
@@ -69,14 +69,14 @@ tests/            单元测试 + 真实浏览器端到端测试
 
 | 变量 | 说明 |
 |---|---|
-| `TRIPTEST_CDP_ENDPOINT` | 执行用例时的浏览器调试端点，如 `http://127.0.0.1:9222` |
-| `TRIPTEST_GATEWAY_BASE_URL` | 自建网关地址（可选） |
-| `TRIPTEST_GATEWAY_TOKEN` | 网关 Bearer token（可选） |
-| `TRIPTEST_OPERATOR_CONFIG_FILE` | 指定一份 operator/config 返回体 |
-| `TRIPTEST_OPERATOR_CONFIG_SOURCE` | 设为 `live` 强制走网关 |
+| `WEBUI_CDP_ENDPOINT` | 执行用例时的浏览器调试端点，如 `http://127.0.0.1:9222` |
+| `WEBUI_GATEWAY_BASE_URL` | 自建网关地址（可选） |
+| `WEBUI_GATEWAY_TOKEN` | 网关 Bearer token（可选） |
+| `WEBUI_OPERATOR_CONFIG_FILE` | 指定一份 operator/config 返回体 |
+| `WEBUI_OPERATOR_CONFIG_SOURCE` | 设为 `live` 强制走网关 |
 
 ## 已知限制
 
 - 执行器支持 `navigate` / `click` / `aiTap` / `aiInput` / `aiAssert` / `aiExecuteScript` / `aiScroll` / `aiQuery` / `sleep`；其它关键字会明确报「离线执行暂不支持」，不会静默跳过。
 - `aiInput` / `aiTap` 依赖选择器或文本定位，不走视觉模型。纯视觉驱动的语义动作需自行接入模型，本插件未实现。
-- 随包快照只保留结构与字段规则，业务取值已清空；需要真实取值时用 `TRIPTEST_OPERATOR_CONFIG_FILE` 指向自己的快照。
+- 随包快照只保留结构与字段规则，业务取值已清空；需要真实取值时用 `WEBUI_OPERATOR_CONFIG_FILE` 指向自己的快照。

@@ -1,5 +1,5 @@
 import type { CanonicalPlatform } from "./yaml_contract_registry.js";
-import { loadOperatorConfig, operatorConfigData, START_CONFIG_FIXTURE_ENV, type OperatorConfigLoadResult } from "./start_config.js";
+import { loadOperatorConfig, operatorConfigData, OPERATOR_FIXTURE_ENV, type OperatorConfigLoadResult } from "./start_config.js";
 
 // 步骤关键字「某端能用哪些、各带哪些参数」的唯一事实源是平台的启动参数接口里的
 // NEW_OPTIONS 段，由 operator-config 统一取（随包快照或自建网关）。
@@ -41,7 +41,7 @@ type RawInteractItem = { label?: string; children?: Record<string, RawInteractFi
 
 export type StepOptionsSchema = {
   options: readonly RawStepOption[];
-  // tripInteract 的子操作（同一接口的 interactConfig），每个键在 YAML 里是 tripInteract 的同级参数、值为 JSON 字符串
+  // webInteract 的子操作（同一接口的 interactConfig），每个键在 YAML 里是 webInteract 的同级参数、值为 JSON 字符串
   interactConfig: Readonly<Record<string, RawInteractItem>>;
 };
 
@@ -89,8 +89,8 @@ const ASSERT_PRIMARY_PARAMS: Readonly<Record<string, { name: string; hint: strin
   aiTrackingAssert: { name: "keys", hint: "埋点名称列表 JSON 字符串，例如 [\"埋点名1\"]（前端保存校验要求必填）" },
 };
 
-/** tripStarter 也在 NEW_OPTIONS 里，但启动参数只写 YAML 顶层 tripStarter，不作为 flow 步骤。 */
-const TOP_LEVEL_ONLY_KEYWORDS: ReadonlySet<string> = new Set(["tripStarter"]);
+/** webStarter 也在 NEW_OPTIONS 里，但启动参数只写 YAML 顶层 webStarter，不作为 flow 步骤。 */
+const TOP_LEVEL_ONLY_KEYWORDS: ReadonlySet<string> = new Set(["webStarter"]);
 
 function asObject(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
@@ -116,7 +116,7 @@ export function stepOptionsResult(loaded: OperatorConfigLoadResult): StepOptions
   if (schema) return { ok: true, schema };
   return {
     ok: false,
-    reason: loaded.source === "fixture" ? `${START_CONFIG_FIXTURE_ENV} 指向的文件没有 NEW_OPTIONS` : "operator/config 返回体缺少 NEW_OPTIONS（或为空）",
+    reason: loaded.source === "fixture" ? `${OPERATOR_FIXTURE_ENV} 指向的文件没有 NEW_OPTIONS` : "operator/config 返回体缺少 NEW_OPTIONS（或为空）",
   };
 }
 
@@ -227,7 +227,7 @@ export function resolveStepKeywords(schema: StepOptionsSchema, kind: StepKind): 
       if (existing) existing.required = true;
       else params.push({ name: primary.name, hint: primary.hint, required: true, type: "jsonString" });
     }
-    if (keyword === "tripInteract") params.push(...interactParams(schema.interactConfig));
+    if (keyword === "webInteract") params.push(...interactParams(schema.interactConfig));
     keywords.push(entry);
   }
   return keywords;
@@ -326,7 +326,7 @@ export function validateFlowSteps(input: ValidateFlowStepsInput): { errors: Step
     let lastWasAnchor = false;
     flow.forEach((rawStep, stepIndex) => {
       const step = asObject(rawStep);
-      if (!step || Object.keys(step).length === 0 || Object.prototype.hasOwnProperty.call(step, "tripStarter")) return;
+      if (!step || Object.keys(step).length === 0 || Object.prototype.hasOwnProperty.call(step, "webStarter")) return;
       const path = `tasks[${taskIndex}].flow[${stepIndex}]`;
       const keys = Object.keys(step).filter((key) => !STEP_META_KEYS.has(key));
       if (keys.length === 0) {

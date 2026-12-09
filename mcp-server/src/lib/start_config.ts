@@ -50,8 +50,8 @@ export type StarterParam = {
 const BUSINESS_PARAMETER_GROUP = "第三方关联";
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const LOAD_TIMEOUT_MS = 8000;
-// 本地调试/合约测试用：指向一份 get-start-config 返回体，跳过线上请求
-export const START_CONFIG_FIXTURE_ENV = "TRIP_TEST_START_CONFIG_FILE";
+// 本地调试/合约测试用：指向一份 operator/config 返回体，跳过线上请求
+export const OPERATOR_FIXTURE_ENV = "WEBUI_OPERATOR_CONFIG_FILE";
 
 // 同一接口同时返回 startConfig（启动参数）与 NEW_OPTIONS（步骤关键字），两边共用一次请求与 5 分钟缓存
 export type OperatorConfigLoadResult =
@@ -90,7 +90,7 @@ async function fetchOperatorConfig(fetcher: () => Promise<unknown>): Promise<Ope
     if (hasOperatorConfig(raw)) cache = { body: raw, expiresAt: Date.now() + CACHE_TTL_MS };
     return { ok: true, body: raw, source: "live" };
   } catch (error) {
-    return { ok: false, reason: `get-start-config 请求失败：${error instanceof Error ? error.message : String(error)}` };
+    return { ok: false, reason: `operator/config 请求失败：${error instanceof Error ? error.message : String(error)}` };
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -103,7 +103,7 @@ export function resolveStartConfigFixturePath(fixture: string): string {
 }
 
 export async function loadOperatorConfig(fetcher: () => Promise<unknown>): Promise<OperatorConfigLoadResult> {
-  const fixture = process.env[START_CONFIG_FIXTURE_ENV];
+  const fixture = process.env[OPERATOR_FIXTURE_ENV];
   if (fixture) {
     const resolved = resolveStartConfigFixturePath(fixture);
     return { ok: true, body: JSON.parse(readFileSync(resolved, "utf8")), source: "fixture" };
@@ -120,7 +120,7 @@ export function startConfigResult(loaded: OperatorConfigLoadResult): StartConfig
   if (schema) return { ok: true, schema };
   return {
     ok: false,
-    reason: loaded.source === "fixture" ? `${START_CONFIG_FIXTURE_ENV} 指向的文件没有 startConfig` : "get-start-config 返回体缺少 startConfig",
+    reason: loaded.source === "fixture" ? `${OPERATOR_FIXTURE_ENV} 指向的文件没有 startConfig` : "operator/config 返回体缺少 startConfig",
   };
 }
 
@@ -181,7 +181,13 @@ function toParam(key: string, item: StartConfigItem): StarterParam {
   };
 }
 
-/** 按渠道筛出 YAML tripStarter 可写的启动参数，口径同前端 filterStartConfigOptions。 */
+/**
+ * Web/H5 用例的入口地址字段。它属于 YAML 契约本身（浏览器入口由它决定），
+ * 不依赖平台快照是否列出该键，因此这里显式登记为恒定可写参数。
+ */
+export const ENTRY_URL_KEY = "entry_url";
+
+/** 按渠道筛出 YAML webStarter 可写的启动参数。 */
 export function resolveStarterParams(
   schema: StartConfigSchema,
   appId: string | null,
@@ -198,6 +204,16 @@ export function resolveStarterParams(
     const matched = config.group === BUSINESS_PARAMETER_GROUP
       || channels.some((channel) => channel && channelMatches(channel, appId, channelPlatform));
     if (matched) params.set(key, toParam(key, config));
+  }
+  if (!params.has(ENTRY_URL_KEY)) {
+    params.set(ENTRY_URL_KEY, {
+      key: ENTRY_URL_KEY,
+      label: "入口地址",
+      format: "json",
+      fields: [
+        { name: "url", label: "URL", type: "input", required: true },
+      ],
+    });
   }
   return params;
 }

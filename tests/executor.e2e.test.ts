@@ -91,7 +91,7 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
       caseYaml: yaml,
       artifactDir,
       viewport: { width: 1280, height: 800 },
-      env: { ...process.env, TRIPTEST_CDP_ENDPOINT: endpoint },
+      env: { ...process.env, WEBUI_CDP_ENDPOINT: endpoint },
     });
 
     assert.equal(outcome.status, 'passed', JSON.stringify(outcome, null, 2));

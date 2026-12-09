@@ -3,7 +3,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { registerWebCaseTools } from './tools/web-case.js';
 import { registerBrowserTools } from './tools/browser.js';
 
-export const SERVER_NAME = 'dsh-triptest-mcp';
+export const SERVER_NAME = 'web-autotest-mcp';
 
 export function createServer(): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: '0.1.0' });

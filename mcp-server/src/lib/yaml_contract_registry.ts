@@ -17,7 +17,7 @@ export type WebActionRule = {
   fields?: Readonly<Record<string, JsonFieldRule>>;
 };
 
-// Web/H5 只登记 flow 动作；启动参数写在顶层 tripStarter，可写项由 operator/config 决定。
+// Web/H5 只登记 flow 动作；启动参数写在顶层 webStarter，可写项由 operator/config 决定。
 export type WebRule = {
   actionKeys: readonly string[];
   actionRules: Readonly<Record<string, WebActionRule>>;

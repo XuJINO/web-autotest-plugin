@@ -1,12 +1,12 @@
 {
-  "name": "dsh-triptest-plugin",
+  "name": "web-autotest-plugin",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "TripTest Web/H5 用例能力的 dsh 插件：离线 YAML 契约校验、步骤/启动参数、结构评分，以及对接 dsh 内置浏览器的用例执行",
+  "description": "Web/H5 用例能力的 dsh 插件：离线 YAML 契约校验、步骤/启动参数、结构评分，以及对接 dsh 内置浏览器的用例执行",
   "engines": { "node": ">=22.13.0" },
   "bin": {
-    "dsh-triptest-mcp": "./build/index.js"
+    "web-autotest-mcp": "./build/index.js"
   },
   "files": ["build", "fixtures", "skills"],
   "scripts": {
