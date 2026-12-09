@@ -15,8 +15,12 @@ import {
   resolveEndpoint,
 } from './cdp.js';
 
-export type StepOutcome = {
-  index: number;
+/** aiWaitFor 超时：带 code，便于技能里的错误码表对照。 */
+function cdpWaitTimeout(timeoutMs: number, detail: string): Error {
+  return Object.assign(new Error(`等待超时（${timeoutMs}ms）：${detail}`), { code: 'page_wait_timeout' });
+}
+
+export type StepOutcome = {  index: number;
   keyword: string;
   description: string;
   status: 'passed' | 'failed';
@@ -171,6 +175,9 @@ function describeStep(keyword: string, value: unknown, params: Record<string, un
   if (keyword === 'click' || keyword === 'aiTap') return selector ? `点击 ${selector}` : `点击「${text}」`;
   if (keyword.includes('Assert')) return `验证 ${text || selector || ''}`;
   if (keyword === 'sleep') return `等待 ${text}ms`;
+  if (keyword === 'aiWaitFor' || keyword === 'waitFor') {
+    return `等待 ${selector ? `元素 ${selector}` : text || '条件成立'}`;
+  }
   return `${keyword}${text ? `：${text}` : ''}`;
 }
 
@@ -208,6 +215,36 @@ async function performStep(
     await new Promise((done) => setTimeout(done, Number.isFinite(ms) ? ms : 1000));
     return;
   }
+  if (step.keyword === 'aiWaitFor' || step.keyword === 'waitFor') {
+    // 契约里的 aiWaitFor：xpath/selector 等元素出现，或 text:/min: 条件成立。
+    // 没给定位器时，主值按「正文包含」等待；给了定位器则以元素出现为准。
+    const rawTimeout = Number(step.params.timeout ?? 30_000);
+    const timeout = Number.isFinite(rawTimeout) && rawTimeout > 0 ? rawTimeout : 30_000;
+    const expected = typeof step.value === 'string' && step.value.trim() !== '' ? step.value.trim() : undefined;
+    let condition: string | undefined;
+    if (expected !== undefined && (expected.startsWith('text:') || expected.startsWith('min:'))) {
+      condition = expected;
+    } else if (selector === undefined && expected !== undefined) {
+      condition = `text:${expected}`;
+    }
+    outcome.expected = condition ?? expected ?? (selector ? `元素出现：${selector}` : undefined);
+    const deadline = Date.now() + timeout;
+    let last = '尚未求值';
+    while (Date.now() < deadline) {
+      try {
+        const result = await assertCondition(client, sessionId, selector, condition);
+        last = result.actual;
+        if (result.passed) {
+          outcome.actual = result.actual;
+          return;
+        }
+      } catch (error) {
+        last = error instanceof Error ? error.message : String(error);
+      }
+      await new Promise((done) => setTimeout(done, 200));
+    }
+    throw cdpWaitTimeout(timeout, last);
+  }
   if (step.keyword === 'click' || step.keyword === 'aiTap') {
     outcome.actual = await click(client, sessionId, selector, selector ? undefined : String(step.value ?? ''));
     return;
@@ -243,6 +280,6 @@ async function performStep(
   }
   throw new Error(
     `离线执行暂不支持步骤关键字 ${step.keyword}。可用：navigate / click / aiTap / aiInput / aiAssert / ` +
-      `aiExecuteScript / aiScroll / aiQuery / sleep。`,
+      `aiWaitFor / aiExecuteScript / aiScroll / aiQuery / sleep。`,
   );
 }

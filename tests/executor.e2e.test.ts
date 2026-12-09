@@ -88,6 +88,8 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
       steps: [
         { keyword: 'aiInput', value: '上海', params: { locate: '#city' } },
         { keyword: 'aiTap', value: '搜索按钮', params: { selector: '#go' } },
+        // 点击后文案才出现，用 aiWaitFor 等它，而不是固定 sleep。
+        { keyword: 'aiWaitFor', value: 'text:已搜索', params: { timeout: 5000 } },
         { keyword: 'aiAssert', value: '结果列表至少两个', params: { selector: '.card', expected: 'min:2' } },
       ],
     });
@@ -101,10 +103,10 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
     });
 
     assert.equal(outcome.status, 'passed', JSON.stringify(outcome, null, 2));
-    assert.equal(outcome.steps.length, 3);
+    assert.equal(outcome.steps.length, 4);
     assert.ok(outcome.steps.every((step) => step.status === 'passed'));
     const shots = readdirSync(artifactDir).filter((name) => name.endsWith('.png'));
-    assert.equal(shots.length, 3, `应生成 3 张截图，实际 ${shots.length}`);
+    assert.equal(shots.length, 4, `应生成 4 张截图，实际 ${shots.length}`);
   } finally {
     chromeProc.kill();
     await new Promise((resolve) => server.close(resolve));

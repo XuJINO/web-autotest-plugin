@@ -41,10 +41,12 @@ export function registerBrowserTools(server: McpServer): void {
       title: '在 dsh 内置浏览器中执行 Web/H5 用例',
       description:
         '把一份 Web/H5 用例 YAML 逐步在标准 CDP 浏览器（dsh 内置浏览器，或任何开了调试端口的 Chrome）里执行：' +
-        'navigate / click / aiTap / aiInput / aiAssert / ' +
-        'aiExecuteScript / aiScroll / aiQuery / sleep，逐步截图并返回每步的实际结果。执行前应先用 validate_web_yaml 通过校验。' +
+        'navigate / click / aiTap / aiInput / aiAssert / aiWaitFor / aiExecuteScript / aiScroll / aiQuery / sleep，' +
+        '逐步截图并返回每步的实际结果。执行前应先用 validate_web_yaml 通过校验。' +
         '首个失败步骤后立即停止，不再执行后续步骤。' +
         'navigate 只能停留在入口地址所在 origin，跨域跳转一律拒绝。' +
+        'aiAssert 支持 min:N（元素数量）、text:xxx（正文包含）和默认的元素存在性三种判定；' +
+        'aiExecuteScript 按表达式求值，顶层不能写 return，多语句请包成 IIFE。' +
         '本工具只操作浏览器，不写任何平台数据。',
       inputSchema: {
         yaml: z.string().describe('完整用例 YAML 文本'),

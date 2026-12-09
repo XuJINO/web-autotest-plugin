@@ -95,6 +95,8 @@ tests/            单元测试 + 真实浏览器端到端测试
 
 ## 已知限制
 
-- 执行器支持 `navigate` / `click` / `aiTap` / `aiInput` / `aiAssert` / `aiExecuteScript` / `aiScroll` / `aiQuery` / `sleep`；其它关键字会明确报「离线执行暂不支持」，不会静默跳过。
+- 执行器支持 `navigate` / `click` / `aiTap` / `aiInput` / `aiAssert` / `aiWaitFor` / `aiExecuteScript` / `aiScroll` / `aiQuery` / `sleep`；其它关键字会明确报「离线执行暂不支持」，不会静默跳过。
+- `aiAssert` 只有 `min:N`、`text:xxx` 和默认的元素存在性三种判定；否定式断言（如「没有异常提示」）要用 `aiExecuteScript` 里 `throw`。
+- `aiExecuteScript` 按表达式求值，顶层 `return` 会报 `page_script_error`，多语句要包成 IIFE。
 - `aiInput` / `aiTap` 依赖选择器或文本定位，不走视觉模型。纯视觉驱动的语义动作需自行接入模型，本插件未实现。
 - 随包快照只保留结构与字段规则，业务取值已清空；需要真实取值时用 `WEBUI_OPERATOR_CONFIG_FILE` 指向自己的快照。

@@ -91,14 +91,23 @@ meta:
 - 返回 `ok: true` 但端点是 `ws://`：**只说明配了地址，没有做连通性探测**，真正能不能连上要看 `run_web_case` 的结果。
 - 返回 `ok: false` 且 `code: cdp_endpoint_missing`：没配置端点。让用户设置 `WEBUI_CDP_ENDPOINT`（例如 `http://127.0.0.1:9222`），**不要自己去猜端口或启动浏览器**。
 
-执行期的四条限制：
+执行期的六条限制：
 
 1. **不传 `artifactDir` 就不截图**：返回结果里也不会有截图路径，只有每步状态与实际值。
 2. **`navigate` 不能跨域**：只能停留在用例入口地址所在的 origin，跳到别的域名一律报「禁止访问白名单外地址」。`allowedOrigins` 只校验入口 origin，不能放行跨域跳转。
 3. **首个失败步骤即停止**：后面的步骤不会继续执行，返回结果里只包含已执行的步骤。
 4. **`aiScroll` / `aiQuery` 是简化实现**：`aiScroll` 固定向下滚 500px，忽略方向/距离参数；`aiQuery` 只返回 `document.body.innerText` 前 500 字，不做结构化查询。复杂场景请用 `aiExecuteScript`。
+5. **`aiExecuteScript` 按表达式求值**：顶层不能写 `return`，多语句要包成 IIFE，例如
+   `(() => { const n = document.querySelectorAll('.card').length; return n; })()`。
+   脚本里 `throw` 会让该步失败——这是做**否定式断言**（例如「页面没有异常提示」）的推荐写法。
+6. **`aiAssert` 只有三种判定**：`min:N`（元素数量下限）、`text:xxx`（正文包含）、不给条件时判元素存在性。
+   没有内置的否定式，要断言「不存在」请用第 5 条的 `aiExecuteScript`。
 
-执行器当前支持的步骤：`navigate` / `click` / `aiTap` / `aiInput` / `aiAssert` / `aiExecuteScript` / `aiScroll` / `aiQuery` / `sleep`。遇到其它关键字会明确报「离线执行暂不支持」，而不是静默跳过。
+`aiWaitFor` 用来替代固定 `sleep`：默认超时 30s，每 200ms 轮询一次。
+给了 `xpath`/`selector` 就等元素出现；主值以 `text:` 或 `min:` 开头就等该条件成立（此时忽略定位器）；
+只给主值（普通文字）就等正文包含这段文字。超时会报 `page_wait_timeout`。
+
+执行器当前支持的步骤：`navigate` / `click` / `aiTap` / `aiInput` / `aiAssert` / `aiWaitFor` / `aiExecuteScript` / `aiScroll` / `aiQuery` / `sleep`。遇到其它关键字会明确报「离线执行暂不支持」，而不是静默跳过。
 
 ## 6. 边界：什么不做
 
@@ -119,4 +128,5 @@ meta:
 | `WEB_NATIVE_FIELD_FORBIDDEN` | Web/H5 用例里出现了 `package_name` / `meta.packageNames`，删掉。 |
 | `cdp_endpoint_missing` | 没配置浏览器端点，见第 5 节。 |
 | `禁止访问白名单外地址` | `navigate` 跳到了入口 origin 之外，见第 5 节第 2 条。 |
+| `page_wait_timeout` | `aiWaitFor` 在超时内没等到条件成立，调大 `timeout` 或先排查条件本身。 |
 | `element_not_found` | 执行期找不到元素，检查 `xpath` 是否与真实页面一致。 |
