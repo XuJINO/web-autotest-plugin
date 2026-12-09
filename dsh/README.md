@@ -55,7 +55,9 @@ plugin_manager action=install_bundle target=D:\github\web-autotest-plugin
 
 | 变量 | 必填 | 说明 |
 |---|---|---|
-| `WEBUI_CDP_ENDPOINT` | 执行用例时必填 | 浏览器调试端点，`http://host:port` 或 `ws://...` |
+| `WEBUI_CDP_ENDPOINT` | 否 | 复用已有浏览器（`http://host:port` 或 `ws://...`）；不配则执行用例时自动打开可见窗口 |
+| `WEBUI_BROWSER_EXECUTABLE` | 否 | 自动打开时用的 Chrome/Edge 可执行文件 |
+| `WEBUI_BROWSER_HEADLESS` | 否 | 设为 `1` 时无界面执行 |
 | `WEBUI_GATEWAY_BASE_URL` | 否 | 自建网关地址；不配则用随包快照 |
 | `WEBUI_GATEWAY_TOKEN` | 否 | 网关 Bearer token |
 | `WEBUI_OPERATOR_CONFIG_FILE` | 否 | 直接指定一份 operator/config 返回体（优先级最高） |
@@ -67,9 +69,11 @@ plugin_manager action=install_bundle target=D:\github\web-autotest-plugin
   （包括 `WEBUI_GATEWAY_TOKEN`）不会从父进程继承。要用 token 必须在
   `cordis.patch.yml` 的 `env:` 里显式写一行。
 - 没有网关**不会报错**：默认读随包 `mcp-server/fixtures/operator-config.json`，
-  校验与生成功能完整可用。只有执行用例需要 `WEBUI_CDP_ENDPOINT`。
+  校验与生成功能完整可用。
+- **执行用例也不需要预先配端点**：没配 `WEBUI_CDP_ENDPOINT` 时，插件会自己拉起一个
+  可见的 Chrome/Edge 窗口，用户在屏幕上能看着用例一步步跑，跑完自动关闭并清理临时 profile。
 
-需要端点时，取消 `cordis.patch.yml` 里 `env:` 的注释并填上地址，然后重装
+要改用你自己已有的浏览器，取消 `cordis.patch.yml` 里 `env:` 的注释并填上地址，然后重装
 （`install_bundle` 会重新读取 patch）。
 
 ## 5. 不用 bundle 的手工接法

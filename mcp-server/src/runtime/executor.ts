@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import { parseCaseYaml, normalizeMeta } from '../lib/yaml_contract_registry.js';
 import {
   CdpClient,
+  CDP_ENDPOINT_ENV,
   openPage,
   navigate,
   evaluate,
@@ -14,6 +15,7 @@ import {
   assertCondition,
   resolveEndpoint,
 } from './cdp.js';
+import { launchVisibleBrowser, type LaunchedBrowser } from './browser-launcher.js';
 
 /** aiWaitFor 超时：带 code，便于技能里的错误码表对照。 */
 function cdpWaitTimeout(timeoutMs: number, detail: string): Error {
@@ -40,6 +42,13 @@ export type RunOutcome = {
   finishedAt: string;
   steps: StepOutcome[];
   error?: string;
+  /** 这次执行用的是哪个浏览器：复用已配端点，还是自己拉起了一个可见窗口 */
+  browser?: {
+    mode: 'attached' | 'launched';
+    endpoint: string;
+    executable?: string;
+    headless?: boolean;
+  };
 };
 
 /** 从 flow 项里取 [{keyword, value, params}]。 */
@@ -93,6 +102,8 @@ type RunOptions = {
   userAgent?: string;
   /** 允许访问的 origin 白名单；给空数组表示不限制（离线自测） */
   allowedOrigins?: string[];
+  /** 没配 WEBUI_CDP_ENDPOINT 时是否自动拉起可见浏览器；默认 true */
+  autoLaunchBrowser?: boolean;
   env?: NodeJS.ProcessEnv;
 };
 
@@ -105,8 +116,26 @@ export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
     throw new Error(`入口地址 ${origin} 不在白名单内：${allowedOrigins.join('、')}`);
   }
 
-  const endpoint = resolveEndpoint(env);
-  const client = await CdpClient.connect(endpoint);
+  // 复用已配端点；没配就拉起一个可见窗口，让用户能看着用例跑。
+  let launched: LaunchedBrowser | undefined;
+  let endpoint: string;
+  const configured = String(env[CDP_ENDPOINT_ENV] ?? '').trim();
+  if (configured) {
+    endpoint = configured;
+  } else if (options.autoLaunchBrowser === false) {
+    endpoint = resolveEndpoint(env); // 显式要求不自动启动时，仍按老行为报 cdp_endpoint_missing
+  } else {
+    launched = await launchVisibleBrowser(env);
+    endpoint = launched.endpoint;
+  }
+
+  let client: CdpClient;
+  try {
+    client = await CdpClient.connect(endpoint);
+  } catch (error) {
+    await launched?.close();
+    throw error;
+  }
   const dir = artifactDir ? resolve(artifactDir) : '';
   if (dir) await mkdir(dir, { recursive: true });
 
@@ -153,6 +182,7 @@ export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
   } finally {
     if (page) await client.send('Target.closeTarget', { targetId: page.targetId }).catch(() => {});
     client.close();
+    await launched?.close();
   }
 
   return {
@@ -164,6 +194,9 @@ export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
     finishedAt: new Date().toISOString(),
     steps,
     error: fatalError,
+    browser: launched
+      ? { mode: 'launched', endpoint, executable: launched.executable, headless: launched.headless }
+      : { mode: 'attached', endpoint },
   };
 }
 

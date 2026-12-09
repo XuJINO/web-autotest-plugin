@@ -49,7 +49,7 @@ license: MIT
 
 用户要求执行时才进入第 6 步：
 
-6. **执行**：调 `run_web_case`，返回每步状态与实际值；传了 `artifactDir` 才会逐步截图并给出截图路径。
+6. **执行**：调 `run_web_case`，默认会打开可见浏览器窗口给用户看过程，返回每步状态与实际值；传了 `artifactDir` 才会逐步截图并给出截图路径。
 
 ## 3. 步骤与参数怎么写
 
@@ -85,16 +85,21 @@ meta:
 
 ## 5. 执行环境
 
-`run_web_case` 走标准 CDP，连接 `WEBUI_CDP_ENDPOINT` 指向的浏览器（可以是 dsh 内置浏览器，也可以是任何开了调试端口的 Chrome）。执行前先调 `check_browser_endpoint`：
+执行用例**默认会打开一个可见的浏览器窗口**（本机 Chrome，找不到就用 Edge），用户能看着每一步在页面上发生；跑完自动关闭，临时 profile 一并清理。不需要事先配端点。
 
-- 返回 `ok: true` 且端点是 `http://`：确实探测到了浏览器版本，通常可以直接执行。
-- 返回 `ok: true` 但端点是 `ws://`：**只说明配了地址，没有做连通性探测**，真正能不能连上要看 `run_web_case` 的结果。
-- 返回 `ok: false` 且 `code: cdp_endpoint_missing`：没配置端点。让用户设置 `WEBUI_CDP_ENDPOINT`（例如 `http://127.0.0.1:9222`），**不要自己去猜端口或启动浏览器**。
+- 配了 `WEBUI_CDP_ENDPOINT`：直接复用那个浏览器（例如 dsh 的浏览器、或你自己开的 9222），不再新开窗口。
+- 想无界面执行：调 `run_web_case` 时传 `showBrowser: false`，或给服务进程设 `WEBUI_BROWSER_HEADLESS=1`。
+- 找不到浏览器：设 `WEBUI_BROWSER_EXECUTABLE` 指向 `chrome.exe` / `msedge.exe`。
+
+执行前先调 `check_browser_endpoint` 确认走哪条路：
+
+- `mode: auto-launch`：会新开可见窗口，返回找到的可执行文件路径。
+- `mode: attached`：复用已配端点；`http://` 端点会探测连通性，`ws://` 端点只表示配了地址、没做探测。
+- `ok: false` 且 `code: browser_not_found`：既没配端点也没找到本机浏览器。
 
 执行期的六条限制：
 
-1. **不传 `artifactDir` 就不截图**：返回结果里也不会有截图路径，只有每步状态与实际值。
-2. **`navigate` 不能跨域**：只能停留在用例入口地址所在的 origin，跳到别的域名一律报「禁止访问白名单外地址」。`allowedOrigins` 只校验入口 origin，不能放行跨域跳转。
+1. **不传 `artifactDir` 就不截图**：返回结果里也不会有截图路径，只有每步状态与实际值。2. **`navigate` 不能跨域**：只能停留在用例入口地址所在的 origin，跳到别的域名一律报「禁止访问白名单外地址」。`allowedOrigins` 只校验入口 origin，不能放行跨域跳转。
 3. **首个失败步骤即停止**：后面的步骤不会继续执行，返回结果里只包含已执行的步骤。
 4. **`aiScroll` / `aiQuery` 是简化实现**：`aiScroll` 固定向下滚 500px，忽略方向/距离参数；`aiQuery` 只返回 `document.body.innerText` 前 500 字，不做结构化查询。复杂场景请用 `aiExecuteScript`。
 5. **`aiExecuteScript` 按表达式求值**：顶层不能写 `return`，多语句要包成 IIFE，例如

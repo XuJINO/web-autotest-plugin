@@ -84,7 +84,9 @@ tests/            单元测试 + 真实浏览器端到端测试
 
 | 变量 | 说明 |
 |---|---|
-| `WEBUI_CDP_ENDPOINT` | 执行用例时的浏览器调试端点，如 `http://127.0.0.1:9222` |
+| `WEBUI_CDP_ENDPOINT` | 可选：复用已有浏览器（如 `http://127.0.0.1:9222`）；不配则执行用例时自动打开可见窗口 |
+| `WEBUI_BROWSER_EXECUTABLE` | 可选：指定 Chrome/Edge 可执行文件，自动打开时用它 |
+| `WEBUI_BROWSER_HEADLESS` | 可选：设为 `1` 时无界面执行（不弹窗口） |
 | `WEBUI_GATEWAY_BASE_URL` | 自建网关地址（可选） |
 | `WEBUI_GATEWAY_TOKEN` | 网关 Bearer token（可选） |
 | `WEBUI_OPERATOR_CONFIG_FILE` | 指定一份 operator/config 返回体 |
@@ -95,6 +97,7 @@ tests/            单元测试 + 真实浏览器端到端测试
 
 ## 已知限制
 
+- 执行用例**默认打开一个可见浏览器窗口**给用户看过程，跑完自动关闭并清理临时 profile；想无界面跑就传 `showBrowser: false` 或设 `WEBUI_BROWSER_HEADLESS=1`。
 - 执行器支持 `navigate` / `click` / `aiTap` / `aiInput` / `aiAssert` / `aiWaitFor` / `aiExecuteScript` / `aiScroll` / `aiQuery` / `sleep`；其它关键字会明确报「离线执行暂不支持」，不会静默跳过。
 - `aiAssert` 只有 `min:N`、`text:xxx` 和默认的元素存在性三种判定；否定式断言（如「没有异常提示」）要用 `aiExecuteScript` 里 `throw`。
 - `aiExecuteScript` 按表达式求值，顶层 `return` 会报 `page_script_error`，多语句要包成 IIFE。

@@ -28,7 +28,8 @@
         command: node
         args:
           - D:/github/web-autotest-plugin/build/index.js
-        # 执行用例时才需要；不配置时 run_web_case 会明确报 cdp_endpoint_missing。
+        # 执行用例默认会自己拉起一个可见浏览器窗口，所以这里通常不用配。
+        # 想复用已有的浏览器（例如你自己开的 9222）再取消注释：
         # 改完这里需要在 Plugins 里把插件禁用再启用（或重启 dsh）才会重新读取。
         # env:
         #   WEBUI_CDP_ENDPOINT: http://127.0.0.1:9222
