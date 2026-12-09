@@ -1,0 +1,19 @@
+skills/triptest-web-case/SKILL.md
+  s_1d04b84a754543::t_9a6431f1f673d1 1-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "13d499946b40475ecad368436af7610bbf617462",
+  "prompts": {},
+  "sessions": {
+    "s_1d04b84a754543": {
+      "agent_id": {
+        "tool": "iclaw",
+        "id": "e6914f86",
+        "model": "unknown"
+      },
+      "human_author": "Jin Xu （徐缙） <1541742536@qq.com>"
+    }
+  }
+}
