@@ -17,6 +17,9 @@ import {
 } from './cdp.js';
 import { launchVisibleBrowser, type LaunchedBrowser } from './browser-launcher.js';
 
+/** aiExecuteScript 的命令超时：要覆盖脚本内部自带的轮询等待。 */
+const SCRIPT_TIMEOUT_MS = 90_000;
+
 /** aiWaitFor 超时：带 code，便于技能里的错误码表对照。 */
 function cdpWaitTimeout(timeoutMs: number, detail: string): Error {
   return Object.assign(new Error(`等待超时（${timeoutMs}ms）：${detail}`), { code: 'page_wait_timeout' });
@@ -292,7 +295,8 @@ async function performStep(
     return;
   }
   if (step.keyword === 'aiExecuteScript') {
-    outcome.actual = String(await evaluate(client, sessionId, String(step.value ?? '')));
+    // 脚本里常自带轮询等待，给足命令超时，避免脚本还没到点就被 CDP 掐断。
+    outcome.actual = String(await evaluate(client, sessionId, String(step.value ?? ''), SCRIPT_TIMEOUT_MS));
     return;
   }
   if (step.keyword.includes('Assert')) {

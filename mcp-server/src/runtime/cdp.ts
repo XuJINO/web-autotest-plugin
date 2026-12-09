@@ -166,11 +166,22 @@ async function waitForLoad(client: CdpClient, sessionId: string, timeoutMs = 20_
   throw cdpError('page_load_timeout', `页面在 ${timeoutMs}ms 内未加载完成`);
 }
 
-export async function evaluate(client: CdpClient, sessionId: string, expression: string): Promise<unknown> {
+/**
+ * 在页面里求值。
+ * timeoutMs 要覆盖脚本自身的等待：aiExecuteScript 里的轮询可能跑几十秒，
+ * 用默认的 20s 会先被 CDP 掐断。
+ */
+export async function evaluate(
+  client: CdpClient,
+  sessionId: string,
+  expression: string,
+  timeoutMs = COMMAND_TIMEOUT_MS,
+): Promise<unknown> {
   const result = await client.send<{ result: { value?: unknown }; exceptionDetails?: { text?: string } }>(
     'Runtime.evaluate',
     { expression, returnByValue: true, awaitPromise: true },
     sessionId,
+    timeoutMs,
   );
   if (result.exceptionDetails) {
     throw cdpError('page_script_error', result.exceptionDetails.text ?? '页面脚本执行异常');

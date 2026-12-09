@@ -105,6 +105,7 @@ meta:
 5. **`aiExecuteScript` 按表达式求值**：顶层不能写 `return`，多语句要包成 IIFE，例如
    `(() => { const n = document.querySelectorAll('.card').length; return n; })()`。
    脚本里 `throw` 会让该步失败——这是做**否定式断言**（例如「页面没有异常提示」）的推荐写法。
+   单步命令超时 90 秒，脚本内部的轮询等待不要超过这个数。
 6. **`aiAssert` 只有三种判定**：`min:N`（元素数量下限）、`text:xxx`（正文包含）、不给条件时判元素存在性。
    没有内置的否定式，要断言「不存在」请用第 5 条的 `aiExecuteScript`。
 
