@@ -1,0 +1,25 @@
+mcp-server/src/lib/start_config.ts
+  s_1d04b84a754543::t_98145f932412fc 184-187,190,208-216
+tests/web-case.test.ts
+  s_1d04b84a754543::t_b80d4c951331f1 107-123
+mcp-server/src/lib/case_yaml_validation.ts
+  s_1d04b84a754543::t_9f7baae7fd1cab 352-353
+  s_1d04b84a754543::t_16420f24bd590f 443-444
+  s_1d04b84a754543::t_ac7ade2adacd46 311-312,316
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "c97b2c55798d713eb24258741cd903bc1fdd24f6",
+  "prompts": {},
+  "sessions": {
+    "s_1d04b84a754543": {
+      "agent_id": {
+        "tool": "iclaw",
+        "id": "e6914f86",
+        "model": "unknown"
+      },
+      "human_author": "Jin Xu （徐缙） <1541742536@qq.com>"
+    }
+  }
+}
