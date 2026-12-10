@@ -1,0 +1,40 @@
+mcp-server/src/runtime/executor.ts
+  s_1d04b84a754543::t_99865703ddf98e 230
+  s_1d04b84a754543::t_9761b7700fe05e 19
+  s_1d04b84a754543::t_0e281658495573 202,215-229,231-238
+  s_1d04b84a754543::t_7167c99f7220b5 56-61
+  s_1d04b84a754543::t_9bd6576460213e 117-120
+skills/web-case/SKILL.md
+  s_1d04b84a754543::t_262cff0c0f87d9 102
+  s_1d04b84a754543::t_4628475f0ec153 118-147
+  s_1d04b84a754543::t_69c9b00e5d592e 156
+mcp-server/src/runtime/html-report.ts
+  s_1d04b84a754543::t_8cff6deb9c4370 105-116
+  s_1d04b84a754543::t_8d34aa188b1b04 1-104,117-256,258-264
+  s_1d04b84a754543::t_ea08b214612130 257
+mcp-server/src/tools/browser.ts
+  s_1d04b84a754543::t_94dd603bef68c1 102-105,128-151,158-231
+  s_1d04b84a754543::t_08b7716c199e64 2
+  s_1d04b84a754543::t_253454e776d822 3-4,8
+tests/html-report.test.ts
+  s_1d04b84a754543::t_62c364d7b0f547 1-93
+README.md
+  s_1d04b84a754543::t_5e050a543fbe82 49-74
+  s_1d04b84a754543::t_b05f114c01667a 97,103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "02a669eb12f14eb8dc2ea1272d103c2ea5831fbe",
+  "prompts": {},
+  "sessions": {
+    "s_1d04b84a754543": {
+      "agent_id": {
+        "tool": "iclaw",
+        "id": "e6914f86",
+        "model": "unknown"
+      },
+      "human_author": "Jin Xu （徐缙） <1541742536@qq.com>"
+    }
+  }
+}
