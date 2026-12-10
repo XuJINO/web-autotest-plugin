@@ -99,7 +99,7 @@ meta:
 
 执行期的六条限制：
 
-1. **不传 `artifactDir` 就不截图**：返回结果里也不会有截图路径，只有每步状态与实际值。2. **`navigate` 不能跨域**：只能停留在用例入口地址所在的 origin，跳到别的域名一律报「禁止访问白名单外地址」。`allowedOrigins` 只校验入口 origin，不能放行跨域跳转。
+1. **传 `artifactDir` 才会落盘**：截图、HTML 报告和用例副本都写进该目录。不传就只有聊天里的文本结果，进程结束后没有可回看的东西。**除非用户明确说不用保存，否则默认传一个目录。**2. **`navigate` 不能跨域**：只能停留在用例入口地址所在的 origin，跳到别的域名一律报「禁止访问白名单外地址」。`allowedOrigins` 只校验入口 origin，不能放行跨域跳转。
 3. **首个失败步骤即停止**：后面的步骤不会继续执行，返回结果里只包含已执行的步骤。
 4. **`aiScroll` / `aiQuery` 是简化实现**：`aiScroll` 固定向下滚 500px，忽略方向/距离参数；`aiQuery` 只返回 `document.body.innerText` 前 500 字，不做结构化查询。复杂场景请用 `aiExecuteScript`。
 5. **`aiExecuteScript` 按表达式求值**：顶层不能写 `return`，多语句要包成 IIFE，例如
@@ -115,7 +115,36 @@ meta:
 
 执行器当前支持的步骤：`navigate` / `click` / `aiTap` / `aiInput` / `aiAssert` / `aiWaitFor` / `aiExecuteScript` / `aiScroll` / `aiQuery` / `sleep`。遇到其它关键字会明确报「离线执行暂不支持」，而不是静默跳过。
 
-## 6. 边界：什么不做
+## 6. 结果在哪看
+
+执行完，用户最容易问的是「结果呢」「截图在哪」「刚才跑的那次」。
+
+`run_web_case` 的返回值里有三个关键字段，**必须原样告诉用户**：
+
+| 字段 | 含义 |
+|---|---|
+| `reportPath` | HTML 报告绝对路径，双击即可打开 |
+| `reportUrl` | `file:///` 链接 |
+| `caseFilePath` | 本次执行的用例 YAML 副本，想改一条重跑就打开它 |
+
+`artifactDir` 里的产物：
+
+```text
+report-<时间戳>.html     执行报告：概览 + 逐步截图（点缩略图看大图）+ 预期/实际 + 用例 YAML
+step-01.png ...          每步截图
+<用例名>.yaml            本次执行的用例副本
+```
+
+报告是单文件自包含的，截图以 base64 内嵌，可以整个发给别人。
+
+后续追问用这两个工具，不要让用户自己去翻目录：
+
+- 「刚才那次结果呢」→ `show_last_report`
+- 「这个目录里跑过哪些」→ `list_run_artifacts`
+
+**不要说「结果已输出」就结束** —— 一定要给出 `reportPath`，否则用户关掉对话就找不回来了。
+
+## 7. 边界：什么不做
 
 这个技能**不做**以下事情，被问到要直说不行：
 
@@ -124,7 +153,7 @@ meta:
 - 不处理 Android / iOS / HarmonyOS 用例。
 - 不代替用户填真实账号密码、Cookie。
 
-## 7. 常见报错
+## 8. 常见报错
 
 | 报错 | 含义与处理 |
 |---|---|

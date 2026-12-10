@@ -16,6 +16,7 @@ import {
   resolveEndpoint,
 } from './cdp.js';
 import { launchVisibleBrowser, type LaunchedBrowser } from './browser-launcher.js';
+import { buildHtmlReport, renderHtmlReport, type ReportResult } from './html-report.js';
 
 /** aiExecuteScript 的命令超时：要覆盖脚本内部自带的轮询等待。 */
 const SCRIPT_TIMEOUT_MS = 90_000;
@@ -52,6 +53,12 @@ export type RunOutcome = {
     executable?: string;
     headless?: boolean;
   };
+  /** 落盘的 HTML 报告；有它就能在进程结束后回看截图与结果 */
+  report?: ReportResult;
+  /** 输出目录（截图 + 报告 + 用例副本都在这里） */
+  artifactDir?: string;
+  /** 执行时用的用例 YAML 副本路径 */
+  caseFilePath?: string;
 };
 
 /** 从 flow 项里取 [{keyword, value, params}]。 */
@@ -107,6 +114,10 @@ type RunOptions = {
   allowedOrigins?: string[];
   /** 没配 WEBUI_CDP_ENDPOINT 时是否自动拉起可见浏览器；默认 true */
   autoLaunchBrowser?: boolean;
+  /** 用例文件名（写进 artifactDir 的副本名），默认按用例名生成 */
+  caseFileName?: string;
+  /** 是否生成 HTML 报告，默认 true（仅在给了 artifactDir 时生效） */
+  writeReport?: boolean;
   env?: NodeJS.ProcessEnv;
 };
 
@@ -188,7 +199,7 @@ export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
     await launched?.close();
   }
 
-  return {
+  const outcome: RunOutcome = {
     status: finalStatus,
     caseName: parsed.name,
     platform: parsed.platform,
@@ -201,6 +212,30 @@ export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
       ? { mode: 'launched', endpoint, executable: launched.executable, headless: launched.headless }
       : { mode: 'attached', endpoint },
   };
+
+  // 落盘：用例副本 + HTML 报告。
+  // 进程结束后聊天里只剩文本，报告是回看截图/断言的唯一入口，所以默认生成。
+  if (dir) {
+    outcome.artifactDir = dir;
+
+    // 用例副本：下次想重跑或改一条，直接打开这个文件，不用回聊天里翻。
+    const safeName = (options.caseFileName ?? `${parsed.name}`).replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').trim() || 'case';
+    const casePath = join(dir, safeName.endsWith('.yaml') || safeName.endsWith('.yml') ? safeName : `${safeName}.yaml`);
+    await writeFile(casePath, caseYaml, 'utf8').catch(() => {});
+    outcome.caseFilePath = casePath;
+
+    if (options.writeReport !== false) {
+      try {
+        const report = buildHtmlReport(outcome, { outDir: dir, caseYaml, caseFile: casePath });
+        await writeFile(report.path, renderHtmlReport(outcome, { outDir: dir, caseYaml }), 'utf8');
+        outcome.report = report;
+      } catch (error) {
+        console.error('[web-autotest] 生成 HTML 报告失败：', error);
+      }
+    }
+  }
+
+  return outcome;
 }
 
 function describeStep(keyword: string, value: unknown, params: Record<string, unknown>): string {

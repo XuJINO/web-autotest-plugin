@@ -1,7 +1,11 @@
 import { z } from 'zod';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readdir } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { runWebCase } from '../runtime/executor.js';
 import { CDP_ENDPOINT_ENV, resolveEndpoint } from '../runtime/cdp.js';
+import { reportFileUrl } from '../runtime/html-report.js';
 import {
   BROWSER_EXECUTABLE_ENV,
   findBrowserExecutable,
@@ -95,7 +99,10 @@ export function registerBrowserTools(server: McpServer): void {
         artifactDir: z
           .string()
           .optional()
-          .describe('截图输出目录；不传则不截图、不落盘，返回结果里也没有截图路径'),
+          .describe(
+            '输出目录：截图、HTML 报告和用例副本都会写到这里。不传则只返回结果、不落盘，' +
+              '进程结束后就没有可回看的报告了，建议传一个固定目录。',
+          ),
         viewportWidth: z.number().int().optional(),
         viewportHeight: z.number().int().optional(),
         userAgent: z.string().optional(),
@@ -118,11 +125,110 @@ export function registerBrowserTools(server: McpServer): void {
           allowedOrigins: input.allowedOrigins,
           autoLaunchBrowser: input.showBrowser,
         });
-        return TEXT(result);
+
+        // 结果里显式给出报告与用例路径：MCP 返回的是文本，用户需要一个能点开的位置。
+        const summary: Record<string, unknown> = {
+          status: result.status,
+          caseName: result.caseName,
+          platform: result.platform,
+          url: result.url,
+          stepCount: result.steps.length,
+          passed: result.steps.filter((step) => step.status === 'passed').length,
+          failed: result.steps.filter((step) => step.status !== 'passed').length,
+          reportPath: result.report?.path,
+          reportUrl: result.report?.fileUrl,
+          caseFilePath: result.caseFilePath,
+          artifactDir: result.artifactDir,
+          browser: result.browser,
+          steps: result.steps,
+          error: result.error,
+        };
+        if (result.report) {
+          summary.note = `执行报告已生成，直接用浏览器打开：${result.report.path}`;
+        } else if (!input.artifactDir) {
+          summary.note = '未传 artifactDir，因此没有生成报告；下次传一个目录即可保留截图与报告。';
+        }
+        return TEXT(summary);
       } catch (error) {
         const err = error as Error & { code?: string };
         return TEXT({ status: 'error', code: err.code, error: err.message });
       }
+    },
+  );
+
+  // 进程结束后仍能找回结果：列出并打开已生成的报告 / 用例文件。
+  server.registerTool(
+    'list_run_artifacts',
+    {
+      title: '列出已生成的执行报告与用例',
+      description:
+        '扫描一个输出目录，列出历次执行生成的 HTML 报告、用例 YAML 和截图数量，按时间倒序。' +
+        '用于在会话结束、进程退出后找回上次跑过什么、结果在哪。',
+      inputSchema: {
+        artifactDir: z.string().describe('run_web_case 用过的输出目录'),
+      },
+    },
+    async ({ artifactDir }) => {
+      const dir = resolve(artifactDir);
+      if (!existsSync(dir)) {
+        return TEXT({ ok: false, error: `目录不存在：${dir}` });
+      }
+      const entries = await readdir(dir, { withFileTypes: true });
+      const reports = entries
+        .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.html'))
+        .map((entry) => {
+          const full = join(dir, entry.name);
+          const stat = statSync(full);
+          return { name: entry.name, path: full, fileUrl: reportFileUrl(full), modifiedAt: stat.mtime.toISOString(), size: stat.size };
+        })
+        .sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
+      const cases = entries
+        .filter((entry) => entry.isFile() && /\.ya?ml$/i.test(entry.name))
+        .map((entry) => join(dir, entry.name));
+      const shots = entries.filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.png')).length;
+      return TEXT({
+        ok: true,
+        artifactDir: dir,
+        reportCount: reports.length,
+        reports,
+        caseFiles: cases,
+        screenshotCount: shots,
+      });
+    },
+  );
+
+  server.registerTool(
+    'show_last_report',
+    {
+      title: '查看最近一次执行报告',
+      description:
+        '读取输出目录里最新的 HTML 报告并返回其路径与可打开链接，同时给出概览（通过/失败步数）。' +
+        '用于「刚才那次测试结果在哪」这类追问。',
+      inputSchema: {
+        artifactDir: z.string().describe('run_web_case 用过的输出目录'),
+      },
+    },
+    async ({ artifactDir }) => {
+      const dir = resolve(artifactDir);
+      if (!existsSync(dir)) return TEXT({ ok: false, error: `目录不存在：${dir}` });
+      const entries = await readdir(dir, { withFileTypes: true });
+      const latest = entries
+        .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.html'))
+        .map((entry) => ({ name: entry.name, path: join(dir, entry.name), mtime: statSync(join(dir, entry.name)).mtimeMs }))
+        .sort((a, b) => b.mtime - a.mtime)[0];
+      if (!latest) return TEXT({ ok: false, error: '该目录下还没有 HTML 报告' });
+      const html = readFileSync(latest.path, 'utf8');
+      const passed = (html.match(/class="badge ok"/g) ?? []).length;
+      const failed = (html.match(/class="badge (bad|err)"/g) ?? []).length;
+      return TEXT({
+        ok: true,
+        reportPath: latest.path,
+        reportUrl: reportFileUrl(latest.path),
+        stepPassed: passed,
+        stepFailed: failed,
+        modifiedAt: new Date(latest.mtime).toISOString(),
+        hint: '直接双击该 HTML 或用浏览器打开 reportUrl 即可看到逐步截图与断言结果。',
+      });
     },
   );
 }

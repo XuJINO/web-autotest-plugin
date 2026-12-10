@@ -46,7 +46,32 @@ plugin_manager action=install_bundle target=D:\github\web-autotest-plugin
 | `emit_web_yaml` | 由步骤生成用例 YAML |
 | `list_web_step_keywords` | 列出该端可用步骤关键字 |
 | `check_browser_endpoint` | 检查浏览器调试端点 |
-| `run_web_case` | 在 dsh 内置浏览器执行并逐步截图 |
+| `run_web_case` | 执行用例、逐步截图，并生成可双击打开的 HTML 报告 |
+| `list_run_artifacts` | 列出某目录下历次生成的报告、用例与截图 |
+| `show_last_report` | 找回最近一次报告并给出打开链接 |
+
+## 执行报告
+
+`run_web_case` 传入 `artifactDir` 后会往该目录写三样东西：
+
+```
+<artifactDir>/
+  report-2026-12-10T08-47-55-900Z.html   执行报告（单文件，截图已内嵌）
+  step-01.png  step-02.png  ...           每步截图
+  用例名.yaml                              本次执行的用例副本
+```
+
+报告是**自包含单文件**（不引用任何 CDN / 外链，截图以 base64 内嵌），直接双击或用浏览器打开即可：
+
+- 顶部：用例名、平台、入口地址、起止时间、浏览器模式
+- 概览：步骤数、通过、失败、总耗时
+- 逐步：状态徽标、动作描述、关键字与耗时、预期值与实际值，失败步骤额外显示错误摘要
+- 每步截图缩略图，点击看原始大图
+- 底部可展开「本次执行的用例 YAML」，回看这次到底跑了什么
+
+为什么要落盘：MCP 调用结束后进程就退出了，聊天里只剩文本。报告是之后回看截图和断言的唯一入口。
+
+> 说明：Midscene 官方的 HTML 报告同样是**逐步截图列表**，不含视频。本插件的报告对齐了它的信息结构（概览 + 逐步截图 + 可点开大图），但没有视频能力。若你需要「执行过程录像」，需要在 CDP 侧逐帧抓图再合成，这不在当前实现范围内——需要的话告诉我。
 
 ## 设计取舍
 
@@ -69,13 +94,13 @@ locale/           插件列表用的标题与描述（en / zh）
 icon.svg          插件图标
 mcp-server/
   src/lib/        纯本地逻辑（YAML 契约、校验、步骤、启动参数、结构评分）
-  src/runtime/    运行时（配置加载、CDP 客户端、执行器）
+  src/runtime/    运行时（配置加载、CDP 客户端、浏览器启动器、执行器、HTML 报告）
   src/tools/      MCP 工具注册
   fixtures/       operator/config 结构快照
 skills/
   web-case/  技能说明
 dsh/              接入配置与说明
-tests/            单元测试 + 真实浏览器端到端测试
+tests/            单元测试 + 真实浏览器端到端测试 + 报告渲染测试
 ```
 
 ## 环境变量
