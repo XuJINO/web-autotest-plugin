@@ -30,7 +30,12 @@
     "check": "tsc -p tsconfig.json --noEmit",
     "check:tests": "tsc -p tsconfig.test.json --noEmit",
     "start": "node build/index.js",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "ui:install": "npm --prefix web-ui install",
+    "ui:build": "npm --prefix web-ui run build",
+    "ui:dev": "npm --prefix web-ui run dev",
+    "ui:serve": "node build/server/case-server.js",
+    "ui:start": "npm run ui:build && node build/server/case-server.js --root=web-ui/.demo --web=web-ui/dist"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.26.0",

@@ -4,3 +4,9 @@ dist/
 data/
 .env
 *.log
+
+# 前端构建产物与本地依赖
+web-ui/dist/
+web-ui/node_modules/
+web-ui/.demo/report-*.html
+web-ui/tsconfig.tsbuildinfo

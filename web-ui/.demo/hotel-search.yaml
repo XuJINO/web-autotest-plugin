@@ -1,0 +1,25 @@
+meta:
+  - name: 酒店搜索测试
+  - platform: Web
+  - aiModelName: qwen3-vl-plus
+goal: 验证按城市搜索后结果列表至少返回一家酒店。
+webStarter:
+  entry_url: '{"url":"https://example.com/hotel"}'
+  viewportWidth: '{"width":1280}'
+tasks:
+  - name: 酒店搜索测试
+    flow:
+      - aiTap: 打开城市下拉
+        selector: "#city-select"
+      - aiInput: 上海
+        locate: "#city-input"
+      - aiTap: 点击搜索按钮
+        selector: "#search-submit"
+      - aiWaitFor: 等待结果列表
+        selector: "#results"
+        timeout: 5000
+      - aiAssert: 搜索结果列表至少包含一家酒店
+        selector: "#results .hotel-card"
+        expected: min:1
+      - aiAssert: 页面显示搜索成功提示
+        xpath: //div[@class='toast']

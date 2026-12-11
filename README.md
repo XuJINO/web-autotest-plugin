@@ -31,6 +31,25 @@ npm test
 plugin_manager action=install_bundle target=D:\github\web-autotest-plugin
 ```
 
+## 本地用例工作台
+
+除 MCP 外还带一个本地前端：浏览用例、查看详情、编辑步骤并保存回 YAML，也能回看执行报告与截图。
+
+```powershell
+npm run ui:install    # 首次
+npm run ui:start      # 构建并启动，打开 http://127.0.0.1:5320
+```
+
+指向自己的用例目录：
+
+```powershell
+npm run ui:build
+node build/server/case-server.js --root="D:\my-cases"
+```
+
+详见 [web-ui/README.md](web-ui/README.md)。界面只保留用例相关部分（列表 / 详情 / 步骤编辑 / 报告），
+不含设备面板、Agent 对话、项目管理等内容。
+
 或在 dsh 界面里 **Plugins** > **Add plugin** 选本目录。安装后得到技能 `web-case`
 和 6 个 `mcp__web-autotest__*` 工具。细节、手工接法和环境变量见 [dsh/README.md](dsh/README.md)。
 

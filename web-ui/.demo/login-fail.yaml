@@ -1,0 +1,16 @@
+meta:
+  - name: 登录失败提示测试
+  - platform: H5
+  - aiModelName: qwen3-vl-plus
+webStarter:
+  entry_url: '{"url":"https://example.com/login"}'
+tasks:
+  - name: 登录失败提示测试
+    flow:
+      - aiInput: wrong-password
+        locate: '#password'
+      - aiTap: 点击登录
+        selector: '#submit'
+      - aiAssert: 页面给出密码错误提示
+        selector: '.error-tip'
+        expected: text:密码错误
