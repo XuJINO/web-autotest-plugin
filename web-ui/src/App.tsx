@@ -8,6 +8,7 @@ import { CaseList } from './components/CaseList';
 import { CaseDetail } from './components/CaseDetail';
 import { ReportView } from './components/ReportView';
 import { StepEditDrawer } from './components/StepEditDrawer';
+import { startupOf } from './components/StartupConfigEditor';
 
 type View = 'cases' | 'reports';
 const EMPTY_BASIC: BasicDraft = { name: '', url: '', goal: '', aiModelName: '', platform: 'Web', taskName: '' };
@@ -56,7 +57,7 @@ export default function App() {
     setCaseData(parsed);
     setTaskIndex(0);
     setDraftsByTask(parsed.tasks.map((_, index) => toDrafts(parsed, index)));
-    setBasic(basicOf(parsed));
+    setBasic({ ...basicOf(parsed), startup: startupOf(parsed) });
     setYaml(content);
     setRevision(0);
     originalYaml.current = content;

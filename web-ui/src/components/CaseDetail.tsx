@@ -4,8 +4,9 @@ import { HistoryOutlined, PlayCircleOutlined, PlusOutlined, SaveOutlined } from 
 import type { ParsedCase } from '../api/types';
 import { countSteps, type BasicDraft, type StepDraft } from '../lib/case-yaml';
 import { formatValue, StepsTable } from './StepsTable';
+import { StartupConfigEditor } from './StartupConfigEditor';
 
-export type DetailTab = 'steps' | 'meta' | 'yaml';
+export type DetailTab = 'steps' | 'meta' | 'startup' | 'yaml';
 type Props = {
   caseData: ParsedCase | null;
   file: string;
@@ -48,7 +49,7 @@ export function CaseDetail(props: Props) {
           {dirty ? <Tag color="warning">有未保存修改</Tag> : null}
           {caseData.tasks.length > 1 ? <Tag title="当前执行契约仅支持保存单任务文件；运行时可选择其中一个任务">多任务可浏览编辑，保存需拆分</Tag> : null}
           <div className="panel-extra">
-            <Segmented size="small" value={tab} onChange={(value) => setTab(value as DetailTab)} options={[{ label: '执行步骤', value: 'steps' }, { label: '基本信息', value: 'meta' }, { label: '完整 YAML', value: 'yaml' }]} />
+            <Segmented size="small" value={tab} onChange={(value) => setTab(value as DetailTab)} options={[{ label: '执行步骤', value: 'steps' }, { label: '基本信息', value: 'meta' }, { label: '启动配置', value: 'startup' }, { label: '完整 YAML', value: 'yaml' }]} />
             <Button size="small" onClick={editable ? onCancelEdit : onToggleEditable}>{editable ? '取消修改' : '编辑'}</Button>
             <Button size="small" type="primary" icon={<SaveOutlined />} disabled={!dirty || saving || caseData.tasks.length > 1} title={caseData.tasks.length > 1 ? '当前保存契约只支持单任务；请先拆分文件' : undefined} loading={saving} onClick={onSave}>保存</Button>
             <Button size="small" icon={<HistoryOutlined />} onClick={onHistory}>历史报告</Button>
@@ -80,6 +81,7 @@ export function CaseDetail(props: Props) {
             {otherMeta.length ? <Descriptions title="其他元数据" bordered column={1} size="small" className="info-descriptions">{otherMeta.map(([key, value]) => <Descriptions.Item label={key} key={key}><pre className="structured-value">{formatValue(value)}</pre></Descriptions.Item>)}</Descriptions> : null}
             {otherStarter.length ? <Descriptions title="启动参数" bordered column={1} size="small" className="info-descriptions">{otherStarter.map(([key, value]) => <Descriptions.Item label={key} key={key}><pre className="structured-value">{formatValue(value)}</pre></Descriptions.Item>)}</Descriptions> : null}
           </div> : null}
+          {tab === 'startup' ? <div className="meta-view"><StartupConfigEditor value={basic.startup ?? { cookie: '', headers: [], userAgent: '', viewportWidth: null, viewportHeight: null, location: '' }} editable={editable} onChange={(startup) => onChangeBasic({ startup })} />{otherStarter.filter(([key]) => !['cookie', 'cookies', 'param_37', 'headers', 'starter_headers', 'param_25', 'userAgent', 'viewportWidth', 'viewportHeight', 'location', 'param_38'].includes(key)).length ? <Descriptions title="其他启动参数" bordered column={1} size="small" className="info-descriptions">{otherStarter.filter(([key]) => !['cookie', 'cookies', 'param_37', 'headers', 'starter_headers', 'param_25', 'userAgent', 'viewportWidth', 'viewportHeight', 'location', 'param_38'].includes(key)).map(([key, value]) => <Descriptions.Item label={key} key={key}><pre className="structured-value">{formatValue(value)}</pre></Descriptions.Item>)}</Descriptions> : null}</div> : null}
           {tab === 'yaml' ? <pre className="yaml-view">{yaml}</pre> : null}
         </div>
       </section>

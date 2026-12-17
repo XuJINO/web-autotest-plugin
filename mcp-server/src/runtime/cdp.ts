@@ -132,14 +132,17 @@ export class CdpClient {
   }
 }
 
+import { applyStartupConfig, resolveStartupConfig, type StartupConfig } from './startup.js';
+
 export type PageSession = { sessionId: string; targetId: string };
 
 /** 新开一个标签页并 attach，返回可用的 page session。 */
-export async function openPage(client: CdpClient, url: string): Promise<PageSession> {
+export async function openPage(client: CdpClient, url: string, startup?: StartupConfig): Promise<PageSession> {
   const { targetId } = await client.send<{ targetId: string }>('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await client.send<{ sessionId: string }>('Target.attachToTarget', { targetId, flatten: true });
   await client.send('Page.enable', {}, sessionId);
   await client.send('Runtime.enable', {}, sessionId);
+  if (startup) await applyStartupConfig(client, sessionId, startup);
   await navigate(client, sessionId, url);
   return { sessionId, targetId };
 }

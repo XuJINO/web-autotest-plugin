@@ -9,8 +9,6 @@ import {
   navigate,
   evaluate,
   screenshot,
-  setViewport,
-  setUserAgent,
   click,
   fill,
   assertCondition,
@@ -19,6 +17,7 @@ import {
 import { launchVisibleBrowser, type LaunchedBrowser } from './browser-launcher.js';
 import { buildHtmlReport, renderHtmlReport, type ReportResult } from './html-report.js';
 import { writeRunManifest } from './workspace.js';
+import { resolveStartupConfig, type StartupConfig } from './startup.js';
 
 /** aiExecuteScript 的命令超时：要覆盖脚本内部自带的轮询等待。 */
 const SCRIPT_TIMEOUT_MS = 90_000;
@@ -136,7 +135,14 @@ type RunOptions = {
 export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
   const { caseYaml, artifactDir, viewport, userAgent, allowedOrigins, env = process.env } = options;
   const startedAt = new Date().toISOString();
+  const root = parseCaseYaml(caseYaml);
   const parsed = readFlow(caseYaml, options.taskIndex ?? 0);
+  const startup = resolveStartupConfig((root.webStarter ?? {}) as Record<string, unknown>, parsed.url);
+  const effectiveStartup: StartupConfig = {
+    ...startup,
+    viewport: options.viewport ?? startup.viewport,
+    userAgent: options.userAgent ?? startup.userAgent,
+  };
   const origin = new URL(parsed.url).origin;
   if (allowedOrigins && allowedOrigins.length > 0 && !allowedOrigins.includes(origin)) {
     throw new Error(`入口地址 ${origin} 不在白名单内：${allowedOrigins.join('、')}`);
@@ -172,9 +178,7 @@ export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
   let page: { sessionId: string; targetId: string } | null = null;
 
   try {
-    page = await openPage(client, parsed.url);
-    if (viewport) await setViewport(client, page.sessionId, viewport.width, viewport.height);
-    if (userAgent) await setUserAgent(client, page.sessionId, userAgent);
+    page = await openPage(client, parsed.url, effectiveStartup);
 
     for (let index = 0; index < parsed.steps.length; index++) {
       const step = parsed.steps[index];

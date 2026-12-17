@@ -1,5 +1,6 @@
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import type { ParsedCase, ParsedTask } from '../api/types.js';
+import type { StartupDraft } from '../components/StartupConfigEditor.js';
 
 /** 原始 YAML 是唯一保存基准；草稿仅替换用户编辑的字段，不重建未知结构。 */
 function asRecord(value: unknown): Record<string, unknown> {
@@ -153,7 +154,7 @@ export function toDrafts(caseData: ParsedCase, taskIndex = 0): StepDraft[] {
   }));
 }
 
-export type BasicDraft = { name: string; url: string; goal: string; aiModelName: string; platform: string; taskName: string; taskNameEdited?: boolean };
+export type BasicDraft = { name: string; url: string; goal: string; aiModelName: string; platform: string; taskName: string; taskNameEdited?: boolean; startup?: StartupDraft };
 
 function buildFlowItem(draft: StepDraft, previous: unknown): Record<string, unknown> {
   const original = asRecord(previous);
@@ -206,6 +207,29 @@ export function serializeCase(parsed: ParsedCase, draftsByTask: StepDraft[][], b
     try { entry = asRecord(JSON.parse(rawEntry)); } catch { /* 非法原文只替换可编辑的 URL */ }
   }
   starter[parsed.entryKey] = JSON.stringify({ ...entry, url: basic.url });
+  if (basic.startup) {
+    const draft = basic.startup;
+    const setOrDelete = (key: string, value: unknown) => {
+      if (value === undefined || value === null || value === '') delete starter[key];
+      else starter[key] = value;
+    };
+    // 以平台键名持久化，通用别名只作为执行器读旧 YAML 的兼容入口。
+    setOrDelete('param_37', draft.cookie ? JSON.stringify({ cookie: draft.cookie }) : '');
+    delete starter.cookie;
+    delete starter.cookies;
+    const headers = Object.fromEntries(draft.headers.filter((item: { key: string; value: string }) => item.key.trim()).map((item: { key: string; value: string }) => [item.key.trim(), item.value]));
+    const rawHeaders = starter.param_25;
+    const existingHeaders = rawHeaders && typeof rawHeaders === 'object' && Object.hasOwn(asRecord(rawHeaders), 'headers') ? asRecord(rawHeaders) : {};
+    setOrDelete('param_25', Object.keys(headers).length ? JSON.stringify({ ...existingHeaders, headers }) : '');
+    delete starter.headers;
+    delete starter.starter_headers;
+    setOrDelete('userAgent', draft.userAgent);
+    setOrDelete('viewportWidth', draft.viewportWidth);
+    setOrDelete('viewportHeight', draft.viewportHeight);
+    setOrDelete('location', draft.location);
+    setOrDelete('param_38', draft.location);
+    delete starter.location;
+  }
   doc[parsed.starterKey] = starter;
 
   doc.tasks = draftsByTask.map((drafts, taskIndex) => {

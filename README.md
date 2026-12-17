@@ -89,7 +89,7 @@ node build/server/case-server.js --root="D:\my-cases"
 - 概览：步骤数、通过、失败、总耗时
 - 逐步：状态徽标、动作描述、关键字与耗时、预期值与实际值，失败步骤额外显示错误摘要
 - 每步截图缩略图，点击看原始大图
-- 底部可展开「本次执行的用例 YAML」，回看这次到底跑了什么
+- 底部可展开「本次执行的用例 YAML」，回看这次到底跑了什么；Cookie 与认证请求头会脱敏，原始执行副本仅供本地复现
 
 为什么要落盘：MCP 调用结束后进程就退出了，聊天里只剩文本。报告是之后回看截图和断言的唯一入口。
 
@@ -132,6 +132,7 @@ tests/            单元测试 + 真实浏览器端到端测试 + 报告渲染�
 | 变量 | 说明 |
 |---|---|
 | `WEBUI_CASES_ROOT` | 可选：MCP 与工作台共享的用例根目录；默认仓库 `cases/`，接入配置搬家后需同步更新 |
+| 用例启动配置 | `webStarter` 支持 Cookie（`param_37` / `cookie`）、请求头（`param_25` / `headers`）、`userAgent`、`viewportWidth`、`viewportHeight`、`location`；工作台提供对应编辑器 |
 | `WEBUI_CDP_ENDPOINT` | 可选：复用已有浏览器（如 `http://127.0.0.1:9222`）；不配则执行用例时自动打开可见窗口 |
 | `WEBUI_BROWSER_EXECUTABLE` | 可选：指定 Chrome/Edge 可执行文件，自动打开时用它 |
 | `WEBUI_BROWSER_HEADLESS` | 可选：设为 `1` 时无界面执行（不弹窗口） |

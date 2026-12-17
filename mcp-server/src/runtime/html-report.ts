@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
+import { resolveStartupConfig } from './startup.js';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import type { RunOutcome, StepOutcome } from './executor.js';
 
@@ -19,6 +21,44 @@ const ESCAPES: Record<string, string> = {
   '"': '&quot;',
   "'": '&#39;',
 };
+
+function redactStartupForReport(caseYaml: string): string {
+  try {
+    const doc = parseYaml(caseYaml) as Record<string, unknown>;
+    const starter = doc.webStarter;
+    if (starter && typeof starter === 'object' && !Array.isArray(starter)) {
+      const config = starter as Record<string, unknown>;
+      for (const key of ['cookie', 'cookies', 'param_37']) if (Object.hasOwn(config, key)) config[key] = '【已隐藏 Cookie】';
+      for (const key of ['headers', 'starter_headers', 'param_25']) {
+        const value = config[key];
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          const record = value as Record<string, unknown>;
+          const headers = record.headers;
+          if (headers && typeof headers === 'object' && !Array.isArray(headers)) {
+            record.headers = Object.fromEntries(Object.entries(headers as Record<string, unknown>).map(([name, value]) => [name, /authorization|token|cookie|secret|password|api[-_]?key/i.test(name) ? '【已隐藏】' : value]));
+          } else config[key] = '【已隐藏 Headers】';
+        } else if (value !== undefined) config[key] = '【已隐藏 Headers】';
+      }
+    }
+    return stringifyYaml(doc, { lineWidth: 0 });
+  } catch { return caseYaml; }
+}
+
+function redactRuntimeValue(value: unknown, caseYaml: string): string {
+  const text = String(value ?? '');
+  try {
+    const doc = parseYaml(caseYaml) as Record<string, unknown>;
+    const starter = doc.webStarter;
+    if (!starter || typeof starter !== 'object' || Array.isArray(starter)) return text;
+    const config = starter as Record<string, unknown>;
+    const rawEntry = config.entry_url;
+    const entryUrl = typeof rawEntry === 'string' ? String((() => { try { return JSON.parse(rawEntry); } catch { return { url: rawEntry }; } })().url ?? '') : '';
+    const names = resolveStartupConfig(config, entryUrl).cookies.map((cookie) => cookie.name);
+    if (!names.length) return text;
+    // 页面验证需要能证明 Cookie 已生效，但 HTML 只显示键名，不回显其值。
+    return names.length ? `${text.replace(/[^\s|]*=[^\s|]*/g, (part) => names.some((name) => part.startsWith(`${name}=`)) ? `${part.split('=')[0]}=【已隐藏】` : part)}` : text;
+  } catch { return text; }
+}
 
 function esc(value: unknown): string {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ESCAPES[char]);
@@ -59,13 +99,13 @@ function inlineImage(filePath?: string, caseDir?: string): string {
   return '';
 }
 
-function stepCard(step: StepOutcome, caseDir?: string): string {
+function stepCard(step: StepOutcome, caseDir?: string, caseYaml = ''): string {
   const img = inlineImage(step.screenshot, caseDir);
   const shot = img
     ? `<a class="shot" href="${img}" target="_blank" rel="noreferrer"><img src="${img}" alt="步骤 ${step.index + 1} 截图" loading="lazy" /></a>`
     : '<div class="shot empty">该步骤没有截图</div>';
   const expected = step.expected ? `<div class="kv"><span>预期</span><code>${esc(step.expected)}</code></div>` : '';
-  const actual = step.actual ? `<div class="kv"><span>实际</span><code>${esc(step.actual)}</code></div>` : '';
+  const actual = step.actual ? `<div class="kv"><span>实际</span><code>${esc(redactRuntimeValue(step.actual, caseYaml))}</code></div>` : '';
   const error = step.error ? `<div class="err-box">${esc(step.error)}</div>` : '';
 
   return `
@@ -122,11 +162,11 @@ export function renderHtmlReport(outcome: RunOutcome, options: ReportOptions): s
   const wall = Number.isFinite(startedMs) && Number.isFinite(finishedMs) ? Math.max(0, finishedMs - startedMs) : total;
 
   const stepsHtml = outcome.steps.length
-    ? outcome.steps.map((step) => stepCard(step, dir)).join('\n')
+    ? outcome.steps.map((step) => stepCard(step, dir, options.caseYaml ?? '')).join('\n')
     : '<p class="empty-steps">没有执行任何步骤。请检查用例 flow 是否为空。</p>';
 
   const yamlBlock = options.caseYaml
-    ? `<details class="yaml"><summary>本次执行的用例 YAML</summary><pre>${esc(options.caseYaml)}</pre></details>`
+    ? `<details class="yaml"><summary>本次执行的用例 YAML（敏感配置已脱敏）</summary><pre>${esc(redactStartupForReport(options.caseYaml))}</pre></details>`
     : '';
 
   const browserLine = outcome.browser

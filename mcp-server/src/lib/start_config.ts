@@ -215,6 +215,10 @@ export function resolveStarterParams(
       ],
     });
   }
+  // 本地通用别名：显式登记，执行器按同一规则读取；平台 param_* 仍由快照约束。
+  for (const [key, name, type] of [['cookie', 'cookie', 'input'], ['headers', 'headers', 'config'], ['location', 'location', 'input']] as const) {
+    if (!params.has(key)) params.set(key, { key, label: name, format: 'flat', fields: [{ name, type, required: false }] });
+  }
   return params;
 }
 

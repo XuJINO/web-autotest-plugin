@@ -27,6 +27,8 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>测试页<
   <input id="keyword" />
   <button id="go" onclick="document.getElementById('result').innerText='已搜索';document.getElementById('list').innerHTML='<li class=card>酒店A</li><li class=card>酒店B</li>'">搜索</button>
   <div id="result"></div>
+  <div id="startup"></div>
+  <script>document.getElementById('startup').innerText = [document.cookie, navigator.userAgent, innerWidth, innerHeight].join('|');</script>
   <ul id="list"></ul>
 </body></html>`;
 
@@ -37,7 +39,11 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
     return;
   }
 
-  const server = createServer((_req, res) => {
+  let requestCookie = '';
+  let requestHeader = '';
+  const server = createServer((req, res) => {
+    requestCookie = String(req.headers.cookie ?? '');
+    requestHeader = String(req.headers['x-test-tag'] ?? '');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(PAGE);
   });
@@ -85,12 +91,20 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
       aiModelName: 'qwen3-vl-plus',
       platform: 'Web',
       url: `${baseUrl}/`,
+      starter: {
+        cookie: 'session=e2e-cookie',
+        headers: { 'X-Test-Tag': 'startup-ok' },
+        userAgent: 'WebAutotest-E2E/1.0',
+        viewportWidth: 1024,
+        viewportHeight: 768,
+      },
       steps: [
         { keyword: 'aiInput', value: '上海', params: { locate: '#city' } },
         { keyword: 'aiTap', value: '搜索按钮', params: { selector: '#go' } },
         // 点击后文案才出现，用 aiWaitFor 等它，而不是固定 sleep。
         { keyword: 'aiWaitFor', value: 'text:已搜索', params: { timeout: 5000 } },
         { keyword: 'aiAssert', value: '结果列表至少两个', params: { selector: '.card', expected: 'min:2' } },
+        { keyword: 'aiExecuteScript', value: `document.getElementById('startup').innerText` },
       ],
     });
 
@@ -98,26 +112,32 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
     const outcome = await runWebCase({
       caseYaml: yaml,
       artifactDir,
-      viewport: { width: 1280, height: 800 },
       env: { ...process.env, WEBUI_CDP_ENDPOINT: endpoint },
       workspaceRoot: artifactDir,
       sourceCasePath: join(artifactDir, 'source.yaml'),
       runId: 'e2e-run-1',
     });
 
+    assert.match(yaml, /cookie:/);
     assert.equal(outcome.status, 'passed', JSON.stringify(outcome, null, 2));
-    assert.equal(outcome.steps.length, 4);
+    assert.equal(requestCookie, 'session=e2e-cookie');
+    assert.equal(requestHeader, 'startup-ok');
+    const reportHtml = readFileSync(outcome.report!.path, 'utf8');
+    assert.equal(reportHtml.includes('session=e2e-cookie'), false, `报告不得包含 Cookie 明文：${reportHtml.match(/.{0,80}session=e2e-cookie.{0,80}/g)?.join('\n')}`);
+    assert.equal(reportHtml.includes('【已隐藏 Headers】'), true, '报告应明确标注请求头已隐藏');
+    assert.equal(outcome.steps.length, 5);
+    assert.equal(outcome.steps[4].actual, 'session=e2e-cookie|WebAutotest-E2E/1.0|1024|768');
     assert.ok(outcome.steps.every((step) => step.status === 'passed'));
     const shots = readdirSync(artifactDir).filter((name) => name.endsWith('.png'));
-    assert.equal(shots.length, 4, `应生成 4 张截图，实际 ${shots.length}`);
+    assert.equal(shots.length, 5, `应生成 5 张截图，实际 ${shots.length}`);
     const manifest = JSON.parse(readFileSync(join(artifactDir, 'run.json'), 'utf8'));
     assert.equal(manifest.runId, 'e2e-run-1');
     assert.equal(manifest.schemaVersion, 2);
     assert.equal(manifest.sourceCase, 'source.yaml');
     assert.equal(manifest.caseName, '本地页执行验证');
     assert.equal(manifest.status, 'passed');
-    assert.equal(manifest.stepCount, 4);
-    assert.equal(manifest.passedCount, 4);
+    assert.equal(manifest.stepCount, 5);
+    assert.equal(manifest.passedCount, 5);
     assert.equal(manifest.reportFile, outcome.report?.relativePath.replace(/\\/g, '/'));
     assert.equal(typeof manifest.caseId, 'string');
   } finally {
