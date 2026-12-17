@@ -10,13 +10,14 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { existsSync, statSync } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
-import { dirname, join, relative, resolve, isAbsolute, extname } from 'node:path';
+import { basename, dirname, join, relative, resolve, isAbsolute, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { runWebCase } from '../runtime/executor.js';
 import { validateCaseYaml } from '../lib/case_yaml_validation.js';
 import { loadOperatorConfigForTools } from '../runtime/operator-config.js';
 import { normalizePlatform } from '../lib/yaml_contract_registry.js';
+import { caseIdentity, defaultCasesRoot, readRunManifest } from '../runtime/workspace.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_PORT = 5320;
@@ -81,22 +82,41 @@ function normalizeMeta(value: unknown): Record<string, unknown> {
 }
 
 /** 仅提取列表摘要；结构不完整时回退文件名，不能让一条坏用例拖垮整个目录。 */
-async function caseSummary(full: string, root: string): Promise<Record<string, unknown>> {
+async function caseSummary(full: string, root: string): Promise<Record<string, unknown> | null> {
   const stat = statSync(full);
-  let name = full.slice(full.lastIndexOf('\\') + 1).replace(/\.ya?ml$/i, '');
+  let name = basename(full).replace(/\.ya?ml$/i, '');
   let platform = '';
   let stepCount = 0;
   let taskCount = 0;
+  let id: string | undefined;
   try {
-    const doc = parseYaml(await readFile(full, 'utf8')) as Record<string, unknown>;
+    const content = await readFile(full, 'utf8');
+    const doc = parseYaml(content) as Record<string, unknown>;
     const meta = normalizeMeta(doc?.meta);
     const tasks = Array.isArray(doc?.tasks) ? doc.tasks : [];
+    if (!doc || !Array.isArray(doc.tasks) || !normalizePlatform(meta.platform)) return null;
     name = typeof meta.name === 'string' && meta.name ? meta.name : name;
     platform = typeof meta.platform === 'string' ? meta.platform : '';
     taskCount = tasks.length;
     stepCount = tasks.reduce((sum, task) => sum + (Array.isArray((task as { flow?: unknown[] })?.flow) ? countFlowSteps((task as { flow: unknown[] }).flow) : 0), 0);
-  } catch { /* 在详情中展示原始内容与解析错误 */ }
-  return { name, file: relative(root, full).replace(/\\/g, '/'), size: stat.size, modifiedAt: stat.mtime.toISOString(), platform, stepCount, taskCount };
+    id = caseIdentity(content);
+  } catch { /* 非用例 YAML 或格式错误的文件不进入列表 */ }
+  return { id, name, file: relative(root, full).replace(/\\/g, '/'), size: stat.size, modifiedAt: stat.mtime.toISOString(), platform, stepCount, taskCount };
+}
+
+const SKIP_SCAN_DIRS = new Set(['node_modules', 'dist', 'build', '.git', 'artifacts', 'coverage']);
+async function walkFiles(root: string, current = root, limit = 2000): Promise<string[]> {
+  const found: string[] = [];
+  if (!existsSync(current)) return found;
+  for (const entry of await readdir(current, { withFileTypes: true })) {
+    if (found.length >= limit) break;
+    const full = join(current, entry.name);
+    if (entry.isSymbolicLink()) continue;
+    if (entry.isDirectory()) {
+      if (!SKIP_SCAN_DIRS.has(entry.name) && !entry.name.startsWith('.')) found.push(...await walkFiles(root, full, limit - found.length));
+    } else if (entry.isFile()) found.push(full);
+  }
+  return found;
 }
 
 export async function startCaseServer(options: Options): Promise<{ close: () => Promise<void>; port: number }> {
@@ -120,16 +140,12 @@ export async function startCaseServer(options: Options): Promise<{ close: () => 
         const dir = safeResolve(root, url.searchParams.get('dir') ?? '');
         if (!dir) return json(res, 400, { error: '目录越界' });
         if (!existsSync(dir)) return json(res, 200, { dir, cases: [] });
-        const entries = await readdir(dir, { withFileTypes: true });
-        const cases = (await Promise.all(entries
-          .filter((entry) => entry.isFile() && CASE_EXT.has(extname(entry.name).toLowerCase()))
-          .map((entry) => caseSummary(join(dir, entry.name), root))))
+        const files = (await walkFiles(root, dir)).filter((file) => CASE_EXT.has(extname(file).toLowerCase()));
+        const cases = (await Promise.all(files.map((file) => caseSummary(file, root))))
+          .filter((item): item is Record<string, unknown> => item !== null)
           .sort((a, b) => String(b.modifiedAt).localeCompare(String(a.modifiedAt)));
-
-        const dirs = entries
-          .filter((entry) => entry.isDirectory() && !['node_modules', 'dist', '.git'].includes(entry.name))
-          .map((entry) => relative(root, join(dir, entry.name)).replace(/\\/g, '/'));
-        return json(res, 200, { dir: relative(root, dir).replace(/\\/g, '/') || '', cases, dirs });
+        const parent = relative(root, dir).replace(/\\/g, '/');
+        return json(res, 200, { dir: parent, root, cases, dirs: [] });
       }
 
       // ---------- 读取单个用例 ----------
@@ -204,7 +220,7 @@ export async function startCaseServer(options: Options): Promise<{ close: () => 
         if (!runDir) return json(res, 400, { error: '产物路径无效' });
         running = true;
         try {
-          const result = await runWebCase({ caseYaml: runnableContent, artifactDir: runDir, allowedOrigins: [], taskIndex: 0, caseFileName: `${taskName}.yaml` });
+          const result = await runWebCase({ caseYaml: runnableContent, artifactDir: runDir, allowedOrigins: [], taskIndex: 0, caseFileName: `${taskName}.yaml`, sourceCasePath: file, workspaceRoot: root });
           return json(res, 200, {
             ...result,
             artifactDir: relative(root, runDir).replace(/\\/g, '/'),
@@ -221,13 +237,17 @@ export async function startCaseServer(options: Options): Promise<{ close: () => 
         if (!dir) return json(res, 400, { error: '目录越界' });
         if (!existsSync(dir)) return json(res, 200, { dir: '', reports: [], shots: [], dirs: [] });
         const entries = await readdir(dir, { withFileTypes: true });
-        const reports = entries
-          .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.html'))
-          .map((entry) => {
-            const full = join(dir, entry.name);
+        const allFiles = await walkFiles(root, dir);
+        const caseId = url.searchParams.get('caseId') ?? '';
+        const reports = (await Promise.all(allFiles
+          .filter((file) => extname(file).toLowerCase() === '.html')
+          .map(async (full) => {
             const stat = statSync(full);
-            return { name: entry.name, file: relative(root, full).replace(/\\/g, '/'), modifiedAt: stat.mtime.toISOString(), size: stat.size };
-          })
+            const manifest = readRunManifest(dirname(full));
+            if (caseId && manifest.caseId !== caseId && basename(dirname(full)).endsWith(`-${caseId}`) === false) return null;
+            return { name: basename(full), file: relative(root, full).replace(/\\/g, '/'), modifiedAt: stat.mtime.toISOString(), size: stat.size, caseId: manifest.caseId, sourceCase: manifest.sourceCase };
+          })))
+          .filter((item): item is NonNullable<typeof item> => item !== null)
           .sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
         const shots = entries
           .filter((entry) => entry.isFile() && IMG_EXT[extname(entry.name).toLowerCase()])
@@ -236,8 +256,7 @@ export async function startCaseServer(options: Options): Promise<{ close: () => 
             return { name: entry.name, file: relative(root, full).replace(/\\/g, '/'), modifiedAt: statSync(full).mtime.toISOString() };
           })
           .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-        const dirs = entries.filter((entry) => entry.isDirectory()).map((entry) => relative(root, join(dir, entry.name)).replace(/\\/g, '/'));
-        return json(res, 200, { dir: relative(root, dir).replace(/\\/g, '/'), reports, shots, dirs });
+        return json(res, 200, { dir: relative(root, dir).replace(/\\/g, '/'), reports, shots, dirs: [] });
       }
 
       // ---------- 原始文件（截图 / 报告） ----------
@@ -266,8 +285,8 @@ export async function startCaseServer(options: Options): Promise<{ close: () => 
 
       // ---------- 公开演示站：只读服务，不参与用例列表 ----------
       if (path === '/demo/' || path === '/demo/index.html') {
-        const demo = resolve(root, 'site', 'index.html');
-        if (demo.startsWith(root) && existsSync(demo)) return text(res, 200, await readFile(demo, 'utf8'), 'text/html; charset=utf-8');
+        const demo = resolve(HERE, '..', '..', 'web-ui', '.demo', 'site', 'index.html');
+        if (existsSync(demo)) return text(res, 200, await readFile(demo, 'utf8'), 'text/html; charset=utf-8');
         return json(res, 404, { error: '未配置演示页面' });
       }
 
@@ -310,7 +329,7 @@ if (isMain) {
   const rootArg = process.argv.find((arg) => arg.startsWith('--root='));
   const webArg = process.argv.find((arg) => arg.startsWith('--web='));
   const port = portArg ? Number(portArg.split('=')[1]) : DEFAULT_PORT;
-  const root = rootArg ? rootArg.split('=')[1] : process.cwd();
+  const root = rootArg ? rootArg.split('=')[1] : defaultCasesRoot();
   const webRoot = webArg ? webArg.split('=')[1] : join(HERE, '..', 'web-ui', 'dist');
   const started = await startCaseServer({ port, root, webRoot: existsSync(webRoot) ? webRoot : undefined });
   console.log(`用例服务已启动：http://127.0.0.1:${started.port}`);

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { emitWebYaml } from '../mcp-server/src/lib/yaml_emit.ts';
@@ -100,6 +100,8 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
       artifactDir,
       viewport: { width: 1280, height: 800 },
       env: { ...process.env, WEBUI_CDP_ENDPOINT: endpoint },
+      workspaceRoot: artifactDir,
+      sourceCasePath: join(artifactDir, 'source.yaml'),
     });
 
     assert.equal(outcome.status, 'passed', JSON.stringify(outcome, null, 2));
@@ -107,6 +109,10 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
     assert.ok(outcome.steps.every((step) => step.status === 'passed'));
     const shots = readdirSync(artifactDir).filter((name) => name.endsWith('.png'));
     assert.equal(shots.length, 4, `应生成 4 张截图，实际 ${shots.length}`);
+    const manifest = JSON.parse(readFileSync(join(artifactDir, 'run.json'), 'utf8'));
+    assert.equal(manifest.schemaVersion, 1);
+    assert.equal(manifest.sourceCase, 'source.yaml');
+    assert.equal(typeof manifest.caseId, 'string');
   } finally {
     chromeProc.kill();
     await new Promise((resolve) => server.close(resolve));

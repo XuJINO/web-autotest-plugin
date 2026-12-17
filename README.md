@@ -47,7 +47,7 @@ npm run ui:build
 node build/server/case-server.js --root="D:\my-cases"
 ```
 
-详见 [web-ui/README.md](web-ui/README.md)。界面只保留用例相关部分（列表 / 详情 / 步骤编辑 / 报告），
+默认工作台与 MCP 共用仓库 `cases/` 根目录，递归发现任意子目录的用例；修改 `WEBUI_CASES_ROOT` 可切换共享目录。详见 [web-ui/README.md](web-ui/README.md)。界面只保留用例相关部分（列表 / 详情 / 步骤编辑 / 报告），
 不含设备面板、Agent 对话、项目管理等内容。
 
 或在 dsh 界面里 **Plugins** > **Add plugin** 选本目录。安装后得到技能 `web-case`
@@ -71,7 +71,7 @@ node build/server/case-server.js --root="D:\my-cases"
 
 ## 执行报告
 
-`run_web_case` 传入 `artifactDir` 后会往该目录写三样东西：
+`run_web_case` 传入 `artifactDir` 时会往该目录写三样东西；不传则默认写入 `WEBUI_CASES_ROOT/artifacts/<用例名>-<标识>/`，默认根目录为仓库 `cases/`。工作台以 `npm run ui:start` 启动时读取同一目录，可递归发现子目录用例并回看报告：
 
 ```
 <artifactDir>/
@@ -128,6 +128,7 @@ tests/            单元测试 + 真实浏览器端到端测试 + 报告渲染�
 
 | 变量 | 说明 |
 |---|---|
+| `WEBUI_CASES_ROOT` | 可选：MCP 与工作台共享的用例根目录；默认仓库 `cases/`，接入配置搬家后需同步更新 |
 | `WEBUI_CDP_ENDPOINT` | 可选：复用已有浏览器（如 `http://127.0.0.1:9222`）；不配则执行用例时自动打开可见窗口 |
 | `WEBUI_BROWSER_EXECUTABLE` | 可选：指定 Chrome/Edge 可执行文件，自动打开时用它 |
 | `WEBUI_BROWSER_HEADLESS` | 可选：设为 `1` 时无界面执行（不弹窗口） |

@@ -24,7 +24,7 @@ export const api = {
       body: JSON.stringify({ file, content }),
     }),
   runCase: (file: string, taskIndex = 0) => request<RunResult>('/api/run', { method: 'POST', body: JSON.stringify({ file, taskIndex }) }),
-  listArtifacts: (dir = '') => request<ArtifactList>(`/api/artifacts?dir=${encodeURIComponent(dir)}`),
+  listArtifacts: (dir = 'artifacts', caseId?: string) => request<ArtifactList>(`/api/artifacts?dir=${encodeURIComponent(dir)}${caseId ? `&caseId=${encodeURIComponent(caseId)}` : ''}`),
   /** 图片走同源直链，浏览器可直接 <img src> */
   imageUrl: (file: string) => `/api/image?file=${encodeURIComponent(file)}`,
   htmlUrl: (file: string) => `/api/raw?file=${encodeURIComponent(file)}`,

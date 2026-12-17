@@ -45,11 +45,11 @@ license: MIT
 2. **取契约**：调 `get_web_yaml_contract`，拿到该端可用的步骤关键字（`stepKeywords`）和可写启动参数（`startupParams`）。**只能从这里面选关键字**，不要凭印象写 `aiType`、`aiUpload` 这类不存在的名字。
 3. **生成**：调 `emit_web_yaml`，把步骤按关键字组织好。
 4. **校验**：调 `validate_web_yaml`。`errors` 非空就修，修完再校验，**不要带着 errors 交给用户说"已生成"**。
-5. **展示**：把 YAML 和校验结果贴给用户，问是否要**保存到本地文件**、是否要执行。本插件只写本地文件，不上传任何平台。
+5. **展示与保存**：把 YAML 和校验结果贴给用户，确认后写入 `WEBUI_CASES_ROOT`（默认仓库 `cases/`）下的 `.yaml` 文件；保留用户选择的子目录，不覆盖同名已有文件。工作台以同一个目录为根目录，刷新即可看到，不需要复制到 web-ui/.demo 或 artifacts。
 
 用户要求执行时才进入第 6 步：
 
-6. **执行**：调 `run_web_case`，默认会打开可见浏览器窗口给用户看过程，返回每步状态与实际值；传了 `artifactDir` 才会逐步截图并给出截图路径。
+6. **执行**：调 `run_web_case`，默认打开可见浏览器窗口并返回每步状态与实际值。未指定 `artifactDir` 时默认写入共享 `WEBUI_CASES_ROOT/artifacts/<用例名>-<标识>/`；指定自定义目录时原样使用，并把真实 `reportPath` 告诉用户。
 
 ## 3. 步骤与参数怎么写
 
@@ -99,7 +99,7 @@ meta:
 
 执行期的六条限制：
 
-1. **传 `artifactDir` 才会落盘**：截图、HTML 报告和用例副本都写进该目录。不传就只有聊天里的文本结果，进程结束后没有可回看的东西。**除非用户明确说不用保存，否则默认传一个目录。**2. **`navigate` 不能跨域**：只能停留在用例入口地址所在的 origin，跳到别的域名一律报「禁止访问白名单外地址」。`allowedOrigins` 只校验入口 origin，不能放行跨域跳转。
+1. **默认保留报告**：未传 `artifactDir` 时自动写共享 `WEBUI_CASES_ROOT/artifacts/`；显式传入自定义目录时写到该目录。报告路径必须原样返回，不能只声称“已输出”。2. **`navigate` 不能跨域**：只能停留在用例入口地址所在的 origin，跳到别的域名一律报「禁止访问白名单外地址」。`allowedOrigins` 只校验入口 origin，不能放行跨域跳转。
 3. **首个失败步骤即停止**：后面的步骤不会继续执行，返回结果里只包含已执行的步骤。
 4. **`aiScroll` / `aiQuery` 是简化实现**：`aiScroll` 固定向下滚 500px，忽略方向/距离参数；`aiQuery` 只返回 `document.body.innerText` 前 500 字，不做结构化查询。复杂场景请用 `aiExecuteScript`。
 5. **`aiExecuteScript` 按表达式求值**：顶层不能写 `return`，多语句要包成 IIFE，例如

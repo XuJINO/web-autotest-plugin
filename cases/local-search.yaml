@@ -1,0 +1,22 @@
+meta:
+  - name: 本地搜索演示
+  - platform: Web
+  - aiModelName: qwen3-vl-plus
+goal: 打开工作台内置演示页，搜索并校验结果。
+webStarter:
+  entry_url: '{"url":"http://127.0.0.1:5320/demo/"}'
+  viewportWidth: 1280
+  viewportHeight: 800
+tasks:
+  - name: 本地搜索
+    flow:
+      - aiInput: 上海
+        locate: "#city"
+      - aiTap: 搜索酒店
+        xpath: "#search"
+      - aiWaitFor: 结果出现
+        xpath: "#results .hotel-card"
+        timeout: 5000
+      - aiAssert: 搜索结果至少两家：min:2
+        xpath: "#results .hotel-card"
+        errorMessage: 搜索结果不足

@@ -33,12 +33,12 @@ export function CaseList({ cases, dirs, dir, activeFile, loading, onSelect, onRe
     <aside className="case-sidebar">
       <div className="sidebar-head">
         <span>用例目录</span>
-        <Tooltip title="刷新当前目录">
+        <Tooltip title="刷新用例（含子目录）">
           <button type="button" className="icon-button" aria-label="刷新用例" onClick={onRefresh}><ReloadOutlined /></button>
         </Tooltip>
       </div>
       <div className="sidebar-search">
-        <Input allowClear prefix={<SearchOutlined />} placeholder="搜索当前目录" value={keyword} onChange={(event) => setKeyword(event.target.value)} />
+        <Input allowClear prefix={<SearchOutlined />} placeholder="搜索用例或路径（含子目录）" value={keyword} onChange={(event) => setKeyword(event.target.value)} />
       </div>
       <div className="directory-path" aria-label="当前目录">
         <Breadcrumb items={[
@@ -71,7 +71,7 @@ export function CaseList({ cases, dirs, dir, activeFile, loading, onSelect, onRe
           </>
         )}
       </div>
-      <div className="sidebar-foot">当前目录 {cases.length} 条用例</div>
+      <div className="sidebar-foot">共 {cases.length} 条用例 · 包含全部子目录</div>
     </aside>
   );
 }

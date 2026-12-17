@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, Descriptions, Empty, Input, Segmented, Select, Tag } from 'antd';
-import { PlayCircleOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
+import { HistoryOutlined, PlayCircleOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
 import type { ParsedCase } from '../api/types';
 import { countSteps, type BasicDraft, type StepDraft } from '../lib/case-yaml';
 import { formatValue, StepsTable } from './StepsTable';
@@ -22,6 +22,7 @@ type Props = {
   onCancelEdit: () => void;
   onSave: () => void;
   onRun: () => void;
+  onHistory: () => void;
   onChangeBasic: (patch: Partial<BasicDraft>) => void;
   onEditStep: (index: number) => void;
   onDeleteStep: (index: number) => void;
@@ -30,7 +31,7 @@ type Props = {
 };
 
 export function CaseDetail(props: Props) {
-  const { caseData, file, drafts, taskIndex, yaml, basic, dirty, editable, saving, loading, running, onToggleEditable, onCancelEdit, onSave, onRun, onChangeBasic, onEditStep, onDeleteStep, onAddStep, onChangeTask } = props;
+  const { caseData, file, drafts, taskIndex, yaml, basic, dirty, editable, saving, loading, running, onToggleEditable, onCancelEdit, onSave, onRun, onHistory, onChangeBasic, onEditStep, onDeleteStep, onAddStep, onChangeTask } = props;
   const [tab, setTab] = useState<DetailTab>('steps');
   useEffect(() => { setTab('steps'); }, [file]);
   if (!caseData) return <main className="case-main"><div className="empty-state"><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="从左侧选择一条用例查看详情" /></div></main>;
@@ -50,7 +51,8 @@ export function CaseDetail(props: Props) {
             <Segmented size="small" value={tab} onChange={(value) => setTab(value as DetailTab)} options={[{ label: '执行步骤', value: 'steps' }, { label: '基本信息', value: 'meta' }, { label: '完整 YAML', value: 'yaml' }]} />
             <Button size="small" onClick={editable ? onCancelEdit : onToggleEditable}>{editable ? '取消修改' : '编辑'}</Button>
             <Button size="small" type="primary" icon={<SaveOutlined />} disabled={!dirty || saving || caseData.tasks.length > 1} title={caseData.tasks.length > 1 ? '当前保存契约只支持单任务；请先拆分文件' : undefined} loading={saving} onClick={onSave}>保存</Button>
-            <Button size="small" type="primary" icon={<PlayCircleOutlined />} loading={running} disabled={saving || dirty} title={dirty ? '请先保存，再执行文件中的用例' : '在本地浏览器执行当前选中的任务'} onClick={onRun}>运行当前任务</Button>
+            <Button size="small" icon={<HistoryOutlined />} onClick={onHistory}>历史报告</Button>
+            <Button size="small" type="primary" icon={<PlayCircleOutlined />} loading={running} disabled={saving || (dirty && caseData.tasks.length > 1)} title={dirty && caseData.tasks.length > 1 ? '多任务请先拆分后保存，或先放弃修改再运行' : '执行当前选中的任务；有修改时先保存'} onClick={onRun}>{dirty ? '保存并运行' : '运行当前任务'}</Button>
           </div>
         </div>
         <div className="detail-summary">

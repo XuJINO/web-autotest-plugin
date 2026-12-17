@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { App as AntApp, Button, Modal, Segmented } from 'antd';
+import { App as AntApp, Button, Drawer, Empty, List, Modal, Segmented } from 'antd';
 import { BarChartOutlined, FileTextOutlined } from '@ant-design/icons';
 import { api } from './api/client';
-import type { CaseSummary, RunResult } from './api/types';
+import type { ArtifactReport, CaseSummary, RunResult } from './api/types';
 import { basicOf, parseCase, serializeCase, toDrafts, type BasicDraft, type StepDraft } from './lib/case-yaml';
 import { CaseList } from './components/CaseList';
 import { CaseDetail } from './components/CaseDetail';
@@ -35,6 +35,8 @@ export default function App() {
   const [reportDir, setReportDir] = useState('artifacts');
   const [reportPreview, setReportPreview] = useState<string | null>(null);
   const [runResult, setRunResult] = useState<RunResult | null>(null);
+  const [workspace, setWorkspace] = useState('');
+  const [history, setHistory] = useState<ArtifactReport[] | null>(null);
   const [editing, setEditing] = useState<{ open: boolean; index: number | null }>({ open: false, index: null });
   const dirty = revision > 0 && yaml !== originalYaml.current;
   const drafts = draftsByTask[taskIndex] ?? [];
@@ -45,6 +47,7 @@ export default function App() {
       const data = await api.listCases(dir);
       setCases(data.cases);
       setDirs(data.dirs);
+      setWorkspace(data.root);
     } catch (error) { message.error(error instanceof Error ? error.message : '加载用例失败'); }
     finally { setLoadingList(false); }
   }, [dir, message]);
@@ -88,23 +91,24 @@ export default function App() {
     setEditable(true);
   };
 
-  const save = async () => {
-    if (!activeFile) return;
+  const save = async (): Promise<boolean> => {
+    if (!activeFile) return false;
     setSaving(true);
     try {
       await api.saveCase(activeFile, yaml);
       hydrate(activeFile, yaml);
       message.success('已保存，YAML 原文结构已保留');
       await loadCases();
+      return true;
     } catch (error) {
       const text = error instanceof Error ? error.message : '保存失败';
       modal.error({ title: '保存失败', width: 640, content: <pre className="validation-details">{text}</pre> });
-    }
-    finally { setSaving(false); }
+      return false;
+    } finally { setSaving(false); }
   };
 
-  const run = async () => {
-    if (!activeFile || dirty) return;
+  const execute = async () => {
+    if (!activeFile) return;
     setRunning(true);
     try {
       const result: RunResult = await api.runCase(activeFile, taskIndex);
@@ -117,6 +121,27 @@ export default function App() {
     finally { setRunning(false); }
   };
 
+  const run = () => {
+    if (!activeFile) return;
+    if (!dirty) return void execute();
+    modal.confirm({
+      title: '保存并运行当前任务？',
+      content: '将先把当前修改写入原 YAML，再执行当前选中的任务。校验失败时不会运行。',
+      okText: '保存并运行',
+      cancelText: '取消',
+      onOk: async () => { if (await save()) await execute(); },
+    });
+  };
+
+  const showHistory = async () => {
+    const current = cases.find((item) => item.file === activeFile);
+    if (!current) return;
+    try {
+      const result = await api.listArtifacts('artifacts', current.id);
+      setHistory(result.reports);
+    } catch (error) { message.error(error instanceof Error ? error.message : '读取历史报告失败'); }
+  };
+
   const changeTask = (index: number) => {
     if (caseData && basic) setBasic({ ...basic, taskName: caseData.tasks[index]?.name ?? basic.taskName });
     setTaskIndex(index);
@@ -125,11 +150,11 @@ export default function App() {
   return (
     <>
       <div className="app-shell">
-        <header className="app-header"><div className="brand"><span className="brand-mark">W</span>Web/H5 用例工作台</div><div className="header-right"><Segmented value={view} onChange={(value) => setView(value as View)} options={[{ label: '用例管理', value: 'cases', icon: <FileTextOutlined /> }, { label: '执行报告', value: 'reports', icon: <BarChartOutlined /> }]} /></div></header>
+        <header className="app-header"><div className="brand"><span className="brand-mark">W</span>Web/H5 用例工作台</div><span className="workspace-path" title={workspace}>目录：{workspace}</span><div className="header-right"><Segmented value={view} onChange={(value) => setView(value as View)} options={[{ label: '用例管理', value: 'cases', icon: <FileTextOutlined /> }, { label: '执行报告', value: 'reports', icon: <BarChartOutlined /> }]} /></div></header>
         <div className="app-body">
           {view === 'cases' ? <>
             <CaseList cases={cases} dirs={dirs} dir={dir} activeFile={activeFile} loading={loadingList} onSelect={(item) => confirmDiscard(() => void loadCase(item.file))} onRefresh={() => void loadCases()} onOpenDir={(next) => confirmDiscard(() => setDir(next))} />
-            <CaseDetail caseData={caseData} file={activeFile} drafts={drafts} taskIndex={taskIndex} yaml={yaml} basic={basic ?? EMPTY_BASIC} dirty={dirty} editable={editable} saving={saving} loading={loadingCase} running={running} onToggleEditable={() => setEditable(true)} onCancelEdit={() => { if (originalYaml.current) hydrate(activeFile, originalYaml.current); }} onSave={() => void save()} onRun={() => void run()} onChangeBasic={(patch) => { if (basic) apply(draftsByTask, { ...basic, ...patch }); }} onEditStep={(index) => setEditing({ open: true, index })} onDeleteStep={(index) => { if (basic) apply(draftsByTask.map((items, i) => i === taskIndex ? items.filter((_, step) => step !== index) : items), basic); }} onAddStep={() => setEditing({ open: true, index: null })} onChangeTask={changeTask} />
+            <CaseDetail caseData={caseData} file={activeFile} drafts={drafts} taskIndex={taskIndex} yaml={yaml} basic={basic ?? EMPTY_BASIC} dirty={dirty} editable={editable} saving={saving} loading={loadingCase} running={running} onToggleEditable={() => setEditable(true)} onCancelEdit={() => { if (originalYaml.current) hydrate(activeFile, originalYaml.current); }} onSave={() => void save()} onRun={run} onHistory={() => void showHistory()} onChangeBasic={(patch) => { if (basic) apply(draftsByTask, { ...basic, ...patch }); }} onEditStep={(index) => setEditing({ open: true, index })} onDeleteStep={(index) => { if (basic) apply(draftsByTask.map((items, i) => i === taskIndex ? items.filter((_, step) => step !== index) : items), basic); }} onAddStep={() => setEditing({ open: true, index: null })} onChangeTask={changeTask} />
           </> : <ReportView initialDir={reportDir} refreshKey={reportRefresh} previewFile={reportPreview} onPreviewChange={setReportPreview} />}
         </div>
       </div>
@@ -147,6 +172,9 @@ export default function App() {
       >
         {runResult ? <div className="run-result"><p>{runResult.caseName}</p><p>已执行 {runResult.steps.length} 步，通过 {runResult.steps.filter((step) => step.status === 'passed').length} 步。</p>{runResult.error ? <p className="error-text">{runResult.error}</p> : null}{runResult.steps.filter((step) => step.error).map((step) => <p className="error-text" key={step.index}>第 {step.index + 1} 步：{step.error}</p>)}<p className="wrap-text">报告：{runResult.report?.path ?? '未生成'}</p></div> : null}
       </Modal>
+      <Drawer title="历史报告" open={history !== null} onClose={() => setHistory(null)} width={560}>
+        {history?.length ? <List dataSource={history} renderItem={(report) => <List.Item><List.Item.Meta title={<button type="button" className="path-button" onClick={() => { setReportPreview(report.file); setReportDir('artifacts'); setHistory(null); setView('reports'); }}>{report.name}</button>} description={new Date(report.modifiedAt).toLocaleString('zh-CN', { hour12: false })} /></List.Item>} /> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="当前用例还没有执行报告；运行后会自动出现在这里" />}
+      </Drawer>
       <StepEditDrawer open={editing.open} taskIndex={taskIndex} index={editing.index} draft={editing.index === null ? null : drafts[editing.index] ?? null} onCancel={() => setEditing({ open: false, index: null })} onSubmit={(task, index, draft) => { if (!basic) return; apply(draftsByTask.map((items, i) => i === task ? (index === null ? [...items, draft] : items.map((item, step) => step === index ? draft : item)) : items), basic); setEditing({ open: false, index: null }); }} />
     </>
   );

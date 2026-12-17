@@ -8,7 +8,8 @@ button { font: inherit; }
 .app-header { display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 20px; background: var(--bg-panel); border-bottom: 1px solid var(--border); flex: 0 0 auto; }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 16px; white-space: nowrap; }
 .brand-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
-.header-right { margin-left: auto; }
+.header-right { margin-left: auto; flex: 0 0 auto; }
+.workspace-path { color: var(--text-3); font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; overflow: hidden; }
 
 .case-sidebar { width: 280px; flex: 0 0 280px; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }

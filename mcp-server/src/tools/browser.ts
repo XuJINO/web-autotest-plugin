@@ -10,6 +10,7 @@ import {
   BROWSER_EXECUTABLE_ENV,
   findBrowserExecutable,
 } from '../runtime/browser-launcher.js';
+import { defaultArtifactDir, defaultCasesRoot } from '../runtime/workspace.js';
 
 const TEXT = (value: unknown) => ({
   content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }],
@@ -100,8 +101,8 @@ export function registerBrowserTools(server: McpServer): void {
           .string()
           .optional()
           .describe(
-            '输出目录：截图、HTML 报告和用例副本都会写到这里。不传则只返回结果、不落盘，' +
-              '进程结束后就没有可回看的报告了，建议传一个固定目录。',
+            '输出目录：截图、HTML 报告和用例副本都会写到这里。不传则默认写入 WEBUI_CASES_ROOT/artifacts/' +
+              '（未配置时为仓库 cases/artifacts），可用相同目录启动工作台直接回看。',
           ),
         viewportWidth: z.number().int().optional(),
         viewportHeight: z.number().int().optional(),
@@ -114,9 +115,10 @@ export function registerBrowserTools(server: McpServer): void {
     },
     async (input) => {
       try {
+        const artifactDir = input.artifactDir ?? defaultArtifactDir(input.yaml, defaultCasesRoot());
         const result = await runWebCase({
           caseYaml: input.yaml,
-          artifactDir: input.artifactDir,
+          artifactDir,
           viewport:
             input.viewportWidth && input.viewportHeight
               ? { width: input.viewportWidth, height: input.viewportHeight }
@@ -124,6 +126,7 @@ export function registerBrowserTools(server: McpServer): void {
           userAgent: input.userAgent,
           allowedOrigins: input.allowedOrigins,
           autoLaunchBrowser: input.showBrowser,
+          workspaceRoot: defaultCasesRoot(),
         });
 
         // 结果里显式给出报告与用例路径：MCP 返回的是文本，用户需要一个能点开的位置。
@@ -145,8 +148,6 @@ export function registerBrowserTools(server: McpServer): void {
         };
         if (result.report) {
           summary.note = `执行报告已生成，直接用浏览器打开：${result.report.path}`;
-        } else if (!input.artifactDir) {
-          summary.note = '未传 artifactDir，因此没有生成报告；下次传一个目录即可保留截图与报告。';
         }
         return TEXT(summary);
       } catch (error) {

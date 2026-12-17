@@ -55,6 +55,7 @@ plugin_manager action=install_bundle target=D:\github\web-autotest-plugin
 
 | 变量 | 必填 | 说明 |
 |---|---|---|
+| `WEBUI_CASES_ROOT` | 否 | MCP 与工作台共享的用例根目录，默认仓库 `cases/`；修改仓库位置时同步更新 `cordis.patch.yml` |
 | `WEBUI_CDP_ENDPOINT` | 否 | 复用已有浏览器（`http://host:port` 或 `ws://...`）；不配则执行用例时自动打开可见窗口 |
 | `WEBUI_BROWSER_EXECUTABLE` | 否 | 自动打开时用的 Chrome/Edge 可执行文件 |
 | `WEBUI_BROWSER_HEADLESS` | 否 | 设为 `1` 时无界面执行 |

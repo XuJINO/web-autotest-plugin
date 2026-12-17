@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { basicOf, parseCase, serializeCase, toDrafts } from '../web-ui/src/lib/case-yaml.ts';
-import { readFlow } from '../mcp-server/src/runtime/executor.ts';
+import { readFlow, runWebCase } from '../mcp-server/src/runtime/executor.ts';
 import { startCaseServer } from '../mcp-server/src/server/case-server.ts';
+import { caseIdentity, defaultArtifactDir, defaultCasesRoot, writeRunManifest } from '../mcp-server/src/runtime/workspace.ts';
 
 const YAML = `meta:\n  - name: 完整展示\n  - platform: Web\n  - aiModelName: local\n  - custom: keep\ngoal: 保留目标\nwebStarter:\n  entry_url: '{"url":"https://example.com/","keep":true}'\n  viewportWidth: 1280\ntasks:\n  - name: 主任务\n    description: 原字段\n    flow:\n      - aiTap: 点击\n        xpath: "#go"\n        _env: prod\n        caseAssertList:\n          - assertContext: 结果存在\n            xpath: ".result"\n            action:\n              verify: contains\n              key: text\n              value: 成功\n  - name: 第二任务\n    flow:\n      - aiInput: 文本\n        locate: "#input"\n`;
 
@@ -67,9 +68,16 @@ test('执行器按任务读取并展开嵌套断言', () => {
   assert.equal(readFlow(YAML, 1).steps[0].keyword, 'aiInput');
 });
 
-test('目录接口展示用例摘要并支持子目录，拒绝越界读取', async (t) => {
+test('目录接口递归发现用例，排除配置/产物并关联历史报告', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'case-ui-api-'));
-  await writeFile(join(root, 'case.yaml'), YAML, 'utf8');
+  await mkdir(join(root, 'nested', 'deep'), { recursive: true });
+  await writeFile(join(root, 'nested', 'deep', 'case.yaml'), YAML, 'utf8');
+  await writeFile(join(root, 'cordis.yaml'), 'plugins: []', 'utf8');
+  await mkdir(join(root, 'artifacts', 'ignored'), { recursive: true });
+  await writeFile(join(root, 'artifacts', 'ignored', 'copy.yaml'), YAML, 'utf8');
+  const artifactDir = defaultArtifactDir(YAML, root);
+  await writeRunManifest(artifactDir, { caseYaml: YAML, caseFile: join(root, 'nested', 'deep', 'case.yaml'), root });
+  await writeFile(join(artifactDir, 'report.html'), '<title>完整展示</title>', 'utf8');
   const server = await startCaseServer({ port: 0, root });
   t.after(() => server.close());
   const base = `http://127.0.0.1:${server.port}`;
@@ -77,7 +85,19 @@ test('目录接口展示用例摘要并支持子目录，拒绝越界读取', as
   assert.equal(list.cases[0].name, '完整展示');
   assert.equal(list.cases[0].taskCount, 2);
   assert.equal(list.cases[0].stepCount, 3);
-  const artifacts = await (await fetch(`${base}/api/artifacts?dir=artifacts`)).json();
-  assert.deepEqual(artifacts, { dir: '', reports: [], shots: [], dirs: [] });
+  assert.equal(list.cases[0].file, 'nested/deep/case.yaml');
+  const artifacts = await (await fetch(`${base}/api/artifacts?dir=artifacts&caseId=${list.cases[0].id}`)).json();
+  assert.equal(artifacts.reports.length, 1);
+  assert.equal(artifacts.reports[0].sourceCase, 'nested/deep/case.yaml');
+  assert.equal((await fetch(`${base}${'/api/raw?file='}${encodeURIComponent(artifacts.reports[0].file)}`)).status, 200);
+  assert.deepEqual(artifacts.dirs, []);
   assert.equal((await fetch(`${base}/api/case?file=..%2Foutside.yaml`)).status, 400);
+});
+
+test('MCP 与工作台共用用例根目录，默认报告目录稳定', () => {
+  const configured = defaultCasesRoot({ WEBUI_CASES_ROOT: 'D:/shared-cases' });
+  assert.equal(defaultArtifactDir(YAML, configured), join(configured, 'artifacts', `完整展示-${caseIdentity(YAML)}`));
+  const withId = YAML.replace('  - custom: keep', '  - custom: keep\n  - mainCaseId: 123');
+  assert.equal(caseIdentity(withId), 'case-123');
+  assert.equal(caseIdentity(withId.replace('点击', '修改')), 'case-123');
 });

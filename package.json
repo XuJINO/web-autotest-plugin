@@ -35,7 +35,8 @@
     "ui:build": "npm --prefix web-ui run build",
     "ui:dev": "npm --prefix web-ui run dev",
     "ui:serve": "node build/server/case-server.js",
-    "ui:start": "npm run ui:build && node build/server/case-server.js --root=web-ui/.demo --web=web-ui/dist"
+    "ui:start": "npm run ui:build && node build/server/case-server.js --root=cases --web=web-ui/dist",
+    "ui:demo": "npm run ui:build && node build/server/case-server.js --root=web-ui/.demo --web=web-ui/dist"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.26.0",

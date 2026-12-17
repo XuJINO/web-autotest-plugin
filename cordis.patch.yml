@@ -28,6 +28,9 @@
         command: node
         args:
           - D:/github/web-autotest-plugin/build/index.js
+        env:
+          # MCP 与工作台共享用例和报告；工作台使用 --root=cases 启动。
+          WEBUI_CASES_ROOT: D:/github/web-autotest-plugin/cases
         # 执行用例默认会自己拉起一个可见浏览器窗口，所以这里通常不用配。
         # 想复用已有的浏览器（例如你自己开的 9222）再取消注释：
         # 改完这里需要在 Plugins 里把插件禁用再启用（或重启 dsh）才会重新读取。

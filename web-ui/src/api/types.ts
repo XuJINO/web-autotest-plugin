@@ -1,4 +1,5 @@
 export type CaseSummary = {
+  id: string;
   name: string;
   file: string;
   size: number;
@@ -9,6 +10,7 @@ export type CaseSummary = {
 };
 
 export type CaseListResponse = {
+  root: string;
   dir: string;
   cases: CaseSummary[];
   dirs: string[];

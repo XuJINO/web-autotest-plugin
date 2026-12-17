@@ -17,6 +17,7 @@ import {
 } from './cdp.js';
 import { launchVisibleBrowser, type LaunchedBrowser } from './browser-launcher.js';
 import { buildHtmlReport, renderHtmlReport, type ReportResult } from './html-report.js';
+import { writeRunManifest } from './workspace.js';
 
 /** aiExecuteScript 的命令超时：要覆盖脚本内部自带的轮询等待。 */
 const SCRIPT_TIMEOUT_MS = 90_000;
@@ -121,6 +122,9 @@ type RunOptions = {
   caseFileName?: string;
   /** 执行哪个任务；MCP 默认首个任务，工作台可指定当前任务 */
   taskIndex?: number;
+  /** 原始用例路径及允许读取它的工作台根目录，用于报告与原用例双向关联 */
+  sourceCasePath?: string;
+  workspaceRoot?: string;
   /** 是否生成 HTML 报告，默认 true（仅在给了 artifactDir 时生效） */
   writeReport?: boolean;
   env?: NodeJS.ProcessEnv;
@@ -156,7 +160,10 @@ export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
     throw error;
   }
   const dir = artifactDir ? resolve(artifactDir) : '';
-  if (dir) await mkdir(dir, { recursive: true });
+  if (dir) {
+    await mkdir(dir, { recursive: true });
+    if (options.workspaceRoot) await writeRunManifest(dir, { caseYaml, caseFile: options.sourceCasePath, root: options.workspaceRoot });
+  }
 
   const steps: StepOutcome[] = [];
   let finalStatus: RunOutcome['status'] = 'passed';
