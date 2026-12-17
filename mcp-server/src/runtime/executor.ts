@@ -213,7 +213,10 @@ export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
   } finally {
     if (page) await client.send('Target.closeTarget', { targetId: page.targetId }).catch(() => {});
     client.close();
-    await launched?.close();
+    await launched?.close().catch((error) => {
+      const reason = error instanceof Error ? error.message : String(error);
+      fatalError = fatalError ? `${fatalError}\n浏览器清理异常：${reason}` : `浏览器清理异常：${reason}`;
+    });
   }
 
   const outcome: RunOutcome = {

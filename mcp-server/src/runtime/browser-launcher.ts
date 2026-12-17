@@ -20,6 +20,28 @@ import { join } from 'node:path';
 export const BROWSER_EXECUTABLE_ENV = 'WEBUI_BROWSER_EXECUTABLE';
 export const BROWSER_HEADLESS_ENV = 'WEBUI_BROWSER_HEADLESS';
 
+async function closeViaCdp(endpoint: string, timeoutMs = 3000): Promise<void> {
+  const version = await fetch(`${endpoint}/json/version`);
+  if (!version.ok) return;
+  const info = await version.json() as { webSocketDebuggerUrl?: string };
+  if (!info.webSocketDebuggerUrl || typeof WebSocket !== 'function') return;
+  const ws = new WebSocket(info.webSocketDebuggerUrl);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      let opened = false;
+      const timer = setTimeout(() => reject(new Error('关闭浏览器超时')), timeoutMs);
+      const done = () => { clearTimeout(timer); resolve(); };
+      ws.addEventListener('open', () => {
+        opened = true;
+        ws.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+      });
+      ws.addEventListener('message', done);
+      ws.addEventListener('error', () => { clearTimeout(timer); if (!opened) reject(new Error('关闭浏览器连接失败')); else resolve(); });
+      ws.addEventListener('close', done);
+    });
+  } finally { ws.close(); }
+}
+
 export type LaunchedBrowser = {
   endpoint: string;
   executable: string;
@@ -27,7 +49,14 @@ export type LaunchedBrowser = {
   headless: boolean;
   pid: number | undefined;
   close: () => Promise<void>;
+  readonly exitCode: number | null;
+  diagnostics: () => string;
 };
+
+export function formatBrowserExit(code: number | null, signal: NodeJS.Signals | null, output: string): string {
+  const reason = output.trim().split(/\r?\n/).filter(Boolean).slice(-8).join('\n');
+  return `浏览器启动后立即退出（退出码：${code ?? '未知'}${signal ? `，信号：${signal}` : ''}）${reason ? `\n浏览器输出：\n${reason}` : ''}\n请检查浏览器进程是否被关闭、调试端口是否被安全软件拦截。`;
+}
 
 function windowsBrowserCandidates(env: NodeJS.ProcessEnv): string[] {
   const programFiles = env.PROGRAMFILES ?? 'C:\\Program Files';
@@ -79,14 +108,10 @@ async function freePort(): Promise<number> {
   });
 }
 
-async function waitForDevtools(endpoint: string, child: ChildProcess, timeoutMs: number): Promise<void> {
+async function waitForDevtools(endpoint: string, child: ChildProcess, timeoutMs: number, diagnostics: () => string): Promise<void> {
   const deadline = Date.now() + timeoutMs;
-  let exited = false;
-  child.once('exit', () => {
-    exited = true;
-  });
   while (Date.now() < deadline) {
-    if (exited) throw Object.assign(new Error('浏览器启动后立即退出'), { code: 'browser_launch_failed' });
+    if (child.exitCode !== null || child.signalCode !== null || (child as ChildProcess & { spawnError?: Error }).spawnError) throw Object.assign(new Error(diagnostics()), { code: 'browser_launch_failed' });
     try {
       const response = await fetch(`${endpoint}/json/version`);
       if (response.ok) return;
@@ -134,11 +159,19 @@ export async function launchVisibleBrowser(
   if (headless) args.unshift('--headless=new');
   else args.unshift('--start-maximized');
 
-  const child = spawn(executable, args, { stdio: 'ignore', windowsHide: false });
+  const child = spawn(executable, args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: false });
+  let spawnError: Error | undefined;
+  child.once('error', (error) => { spawnError = error; });
+  let browserOutput = '';
+  const capture = (chunk: unknown) => { browserOutput = `${browserOutput}${String(chunk)}`.slice(-8000); };
+  child.stdout?.on('data', capture);
+  child.stderr?.on('data', capture);
+  const diagnostics = () => spawnError ? `浏览器进程启动失败：${spawnError.message}` : formatBrowserExit(child.exitCode, child.signalCode, browserOutput);
   const endpoint = `http://127.0.0.1:${port}`;
   try {
-    await waitForDevtools(endpoint, child, options.timeoutMs ?? 20_000);
+    await waitForDevtools(endpoint, child, options.timeoutMs ?? 20_000, diagnostics);
   } catch (error) {
+    await closeViaCdp(endpoint).catch(() => {});
     await killTree(child);
     await removeProfile(userDataDir);
     throw error;
@@ -149,8 +182,11 @@ export async function launchVisibleBrowser(
     userDataDir,
     headless,
     pid: child.pid,
+    get exitCode() { return child.exitCode; },
+    diagnostics,
     close: async () => {
-      await killTree(child);
+      if (child.exitCode === null && child.signalCode === null) await closeViaCdp(endpoint).catch(() => {});
+      if (child.exitCode === null && child.signalCode === null) await killTree(child);
       await removeProfile(userDataDir);
     },
   };
