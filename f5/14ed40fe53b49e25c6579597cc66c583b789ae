@@ -1,0 +1,90 @@
+mcp-server/src/runtime/startup.ts
+  s_1f645c40dd34ab::t_31861502aa7011 1-42,46-155,159-182
+  s_1f645c40dd34ab::t_a7f4db89c2c570 43-45
+  s_1f645c40dd34ab::t_500e8d2cd9beca 156-158
+web-ui/src/components/CaseDetail.tsx
+  s_1f645c40dd34ab::t_98ba8d9f138a53 52
+  s_1f645c40dd34ab::t_45b21b801d41e0 84
+  s_1f645c40dd34ab::t_71af54b102b086 9
+  s_1f645c40dd34ab::t_18cb97998dfbfd 7
+mcp-server/src/lib/start_config.ts
+  s_1f645c40dd34ab::t_669d454f259ad9 218-221
+tests/startup.test.ts
+  s_1f645c40dd34ab::t_82834e481e348a 1-31,33-35,43-47
+  s_1f645c40dd34ab::t_c15f3cdf3fad74 32,36-37
+  s_1f645c40dd34ab::t_8fa05d7aefb7d8 38-42
+mcp-server/src/runtime/html-report.ts
+  s_1f645c40dd34ab::t_fcb61f8b9cbdd0 47-53,58-62
+  s_1f645c40dd34ab::t_56f45b1a171018 108
+  s_1f645c40dd34ab::t_757ca91d1b3003 165
+  s_1f645c40dd34ab::t_4e75645ff884d3 2
+  s_1f645c40dd34ab::t_4f4aff5ee8f79e 3
+  s_1f645c40dd34ab::t_b234a7d458f9c4 54-57
+  s_1f645c40dd34ab::t_c7ad4ee15ca9c7 25-46
+  s_1f645c40dd34ab::t_21a5272f71371f 169
+  s_1f645c40dd34ab::t_cb3ebbde46372d 102
+tests/executor.e2e.test.ts
+  s_1f645c40dd34ab::t_6ffc5278712401 128-129
+  s_1f645c40dd34ab::t_b2646d51565f8b 107
+  s_1f645c40dd34ab::t_5847c484c3f3a8 42-46
+  s_1f645c40dd34ab::t_7a6f62fb0e62a8 127
+  s_1f645c40dd34ab::t_67aa506f4abdb2 132
+  s_1f645c40dd34ab::t_5ffbb51a34ec0c 126
+  s_1f645c40dd34ab::t_e681d98f7eb43f 94-100
+  s_1f645c40dd34ab::t_e0b5ec160a7ab2 30-31
+  s_1f645c40dd34ab::t_3535ca2345b8f6 121,123-125
+  s_1f645c40dd34ab::t_b625d088761692 139-140
+README.md
+  s_1f645c40dd34ab::t_70ff8dc34f42d0 92
+  s_1f645c40dd34ab::t_7ffab263cb368e 135
+mcp-server/src/runtime/cdp.ts
+  s_1f645c40dd34ab::t_1df120ccb455d7 140,145
+  s_1f645c40dd34ab::t_6333faa3d831ee 135-136
+web-ui/README.md
+  s_1f645c40dd34ab::t_5b40ad6a25156b 46
+web-ui/src/components/StartupConfigEditor.tsx
+  s_1f645c40dd34ab::t_6c1eb281a2699b 1-2,4-13,21-22,28,30-61,63-66
+  s_1f645c40dd34ab::t_b97bce5b0ee380 26
+  s_1f645c40dd34ab::t_cba2973997e00b 24-25,27
+  s_1f645c40dd34ab::t_b10a219cc1982f 3
+  s_1f645c40dd34ab::t_a98d788ffca34f 14-20,23
+  s_1f645c40dd34ab::t_86efbdac965c14 29
+  s_1f645c40dd34ab::t_4051124091f26a 62
+web-ui/src/lib/case-yaml.ts
+  s_1f645c40dd34ab::t_08031bd36bb622 218-219
+  s_1f645c40dd34ab::t_4d145b12f1cbbc 223
+  s_1f645c40dd34ab::t_39ed6edf072a16 231
+  s_1f645c40dd34ab::t_26df6c44ce5824 157
+  s_1f645c40dd34ab::t_362034e4e4ad62 217
+  s_1f645c40dd34ab::t_d324c27d7658b8 220
+  s_1f645c40dd34ab::t_22859432927a96 224-225
+  s_1f645c40dd34ab::t_fb7bcbb7b5e813 3
+  s_1f645c40dd34ab::t_e05eadd0d23641 221-222
+  s_1f645c40dd34ab::t_7bc57d606380eb 216
+  s_1f645c40dd34ab::t_cbdec44d10bb7a 210-215,226-230,232
+web-ui/src/App.tsx
+  s_1f645c40dd34ab::t_68477cbb0e05da 11
+  s_1f645c40dd34ab::t_6fef3166ba63c4 60
+tsconfig.test.json
+  s_1f645c40dd34ab::t_1570b0ea5d9486 6-7
+mcp-server/src/runtime/executor.ts
+  s_1f645c40dd34ab::t_453a1cac861b83 138,140-145
+  s_1f645c40dd34ab::t_13cc481cc9be9f 20
+  s_1f645c40dd34ab::t_e188d7ab6b9df9 181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "f514ed40fe53b49e25c6579597cc66c583b789ae",
+  "prompts": {},
+  "sessions": {
+    "s_1f645c40dd34ab": {
+      "agent_id": {
+        "tool": "iclaw",
+        "id": "2b29b5b0",
+        "model": "unknown"
+      },
+      "human_author": "Jin Xu （徐缙） <1541742536@qq.com>"
+    }
+  }
+}
