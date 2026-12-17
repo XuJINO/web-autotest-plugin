@@ -102,6 +102,7 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
       env: { ...process.env, WEBUI_CDP_ENDPOINT: endpoint },
       workspaceRoot: artifactDir,
       sourceCasePath: join(artifactDir, 'source.yaml'),
+      runId: 'e2e-run-1',
     });
 
     assert.equal(outcome.status, 'passed', JSON.stringify(outcome, null, 2));
@@ -110,8 +111,14 @@ test('执行器能在真实浏览器里跑完 Web 用例并逐步截图', async 
     const shots = readdirSync(artifactDir).filter((name) => name.endsWith('.png'));
     assert.equal(shots.length, 4, `应生成 4 张截图，实际 ${shots.length}`);
     const manifest = JSON.parse(readFileSync(join(artifactDir, 'run.json'), 'utf8'));
-    assert.equal(manifest.schemaVersion, 1);
+    assert.equal(manifest.runId, 'e2e-run-1');
+    assert.equal(manifest.schemaVersion, 2);
     assert.equal(manifest.sourceCase, 'source.yaml');
+    assert.equal(manifest.caseName, '本地页执行验证');
+    assert.equal(manifest.status, 'passed');
+    assert.equal(manifest.stepCount, 4);
+    assert.equal(manifest.passedCount, 4);
+    assert.equal(manifest.reportFile, outcome.report?.relativePath.replace(/\\/g, '/'));
     assert.equal(typeof manifest.caseId, 'string');
   } finally {
     chromeProc.kill();

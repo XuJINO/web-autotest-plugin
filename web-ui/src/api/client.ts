@@ -19,7 +19,7 @@ export const api = {
   listCases: (dir = '') => request<CaseListResponse>(`/api/cases?dir=${encodeURIComponent(dir)}`),
   getCase: (file: string) => request<CaseDetail>(`/api/case?file=${encodeURIComponent(file)}`),
   saveCase: (file: string, content: string) =>
-    request<{ ok: boolean; file: string }>('/api/case', {
+    request<{ ok: boolean; file: string; content: string; caseId: string; assignedCaseId: boolean }>('/api/case', {
       method: 'PUT',
       body: JSON.stringify({ file, content }),
     }),

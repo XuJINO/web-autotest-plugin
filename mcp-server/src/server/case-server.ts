@@ -17,7 +17,7 @@ import { runWebCase } from '../runtime/executor.js';
 import { validateCaseYaml } from '../lib/case_yaml_validation.js';
 import { loadOperatorConfigForTools } from '../runtime/operator-config.js';
 import { normalizePlatform } from '../lib/yaml_contract_registry.js';
-import { caseIdentity, defaultCasesRoot, readRunManifest } from '../runtime/workspace.js';
+import { caseIdentity, defaultCasesRoot, ensureLocalCaseId, readRunManifest } from '../runtime/workspace.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_PORT = 5320;
@@ -182,9 +182,25 @@ export async function startCaseServer(options: Options): Promise<{ close: () => 
         } catch (error) {
           return json(res, 400, { error: `YAML 无法解析，文件未修改：${error instanceof Error ? error.message : String(error)}` });
         }
+        const assigned = ensureLocalCaseId(body.content);
+        if (assigned.changed) {
+          const assignedDoc = parseYaml(assigned.yaml) as Record<string, unknown>;
+          const meta = normalizeMeta(assignedDoc.meta);
+          const platform = normalizePlatform(meta.platform)!;
+          const bundle = await loadOperatorConfigForTools();
+          const validation = validateCaseYaml(assigned.yaml, {
+            isNewCase: false,
+            expectedPlatform: platform,
+            startConfig: bundle.startConfig.ok ? bundle.startConfig.schema : null,
+            startConfigError: bundle.startConfig.ok ? undefined : bundle.startConfig.reason,
+            stepOptions: bundle.stepOptions.ok ? bundle.stepOptions.schema : null,
+            stepOptionsError: bundle.stepOptions.ok ? undefined : bundle.stepOptions.reason,
+          });
+          if (!validation.valid) return json(res, 400, { error: '分配用例标识后校验未通过，文件未修改', validation, validationErrors: validation.errors });
+        }
         await mkdir(dirname(file), { recursive: true });
-        await writeFile(file, body.content, 'utf8');
-        return json(res, 200, { ok: true, file: relative(root, file).replace(/\\/g, '/'), size: Buffer.byteLength(body.content) });
+        await writeFile(file, assigned.yaml, 'utf8');
+        return json(res, 200, { ok: true, file: relative(root, file).replace(/\\/g, '/'), content: assigned.yaml, caseId: assigned.caseId, assignedCaseId: assigned.changed, size: Buffer.byteLength(assigned.yaml) });
       }
 
       // ---------- 在本地浏览器执行已保存的用例 ----------
@@ -244,8 +260,22 @@ export async function startCaseServer(options: Options): Promise<{ close: () => 
           .map(async (full) => {
             const stat = statSync(full);
             const manifest = readRunManifest(dirname(full));
-            if (caseId && manifest.caseId !== caseId && basename(dirname(full)).endsWith(`-${caseId}`) === false) return null;
-            return { name: basename(full), file: relative(root, full).replace(/\\/g, '/'), modifiedAt: stat.mtime.toISOString(), size: stat.size, caseId: manifest.caseId, sourceCase: manifest.sourceCase };
+            if (caseId && manifest.caseId !== caseId) return null;
+            return {
+              name: basename(full),
+              file: relative(root, full).replace(/\\/g, '/'),
+              modifiedAt: stat.mtime.toISOString(),
+              size: stat.size,
+              caseId: manifest.caseId,
+              caseName: manifest.caseName,
+              sourceCase: manifest.sourceCase,
+              bound: Boolean(manifest.caseId && manifest.caseName),
+              status: manifest.status,
+              startedAt: manifest.startedAt,
+              finishedAt: manifest.finishedAt,
+              stepCount: manifest.stepCount,
+              passedCount: manifest.passedCount,
+            };
           })))
           .filter((item): item is NonNullable<typeof item> => item !== null)
           .sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));

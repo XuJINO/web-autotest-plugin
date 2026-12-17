@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -10,7 +11,7 @@ import {
   BROWSER_EXECUTABLE_ENV,
   findBrowserExecutable,
 } from '../runtime/browser-launcher.js';
-import { defaultArtifactDir, defaultCasesRoot } from '../runtime/workspace.js';
+import { defaultArtifactDir, defaultCasesRoot, ensureLocalCaseId } from '../runtime/workspace.js';
 
 const TEXT = (value: unknown) => ({
   content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }],
@@ -115,9 +116,12 @@ export function registerBrowserTools(server: McpServer): void {
     },
     async (input) => {
       try {
-        const artifactDir = input.artifactDir ?? defaultArtifactDir(input.yaml, defaultCasesRoot());
+        const normalized = ensureLocalCaseId(input.yaml);
+        const runId = randomUUID();
+        const artifactDir = input.artifactDir ?? defaultArtifactDir(normalized.yaml, defaultCasesRoot(), runId);
         const result = await runWebCase({
-          caseYaml: input.yaml,
+          runId,
+          caseYaml: normalized.yaml,
           artifactDir,
           viewport:
             input.viewportWidth && input.viewportHeight

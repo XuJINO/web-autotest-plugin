@@ -26,6 +26,15 @@ export type ArtifactReport = {
   file: string;
   modifiedAt: string;
   size?: number;
+  caseId?: string;
+  caseName?: string;
+  sourceCase?: string | null;
+  bound: boolean;
+  status?: 'passed' | 'failed' | 'error';
+  startedAt?: string;
+  finishedAt?: string;
+  stepCount?: number;
+  passedCount?: number;
 };
 
 export type ArtifactShot = {

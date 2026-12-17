@@ -120,6 +120,14 @@ button { font: inherit; }
 .error-text { color: var(--danger); white-space: pre-wrap; overflow-wrap: anywhere; }
 .run-result p { overflow-wrap: anywhere; }
 .validation-details { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 55vh; overflow: auto; font: 13px/1.7 inherit; }
+.report-group { margin: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.report-group-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: var(--bg-subtle); }
+.report-group-head h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+.report-group-head .ant-btn { margin-left: auto; flex: 0 0 auto; }
+.report-group-path { padding: 8px 14px; color: var(--text-3); font-size: 12px; border-bottom: 1px solid var(--border-split); overflow-wrap: anywhere; }
+.report-group .ant-list { padding: 0 14px; }
+.history-case { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; padding: 12px; background: var(--bg-subtle); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+@media (max-width: 720px) { .workspace-path { display: none; } }
 
 @media (max-width: 1050px) {
   .case-sidebar { width: 240px; flex-basis: 240px; }

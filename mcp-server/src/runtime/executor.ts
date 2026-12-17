@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { parseCaseYaml, normalizeMeta } from '../lib/yaml_contract_registry.js';
 import {
@@ -125,6 +126,8 @@ type RunOptions = {
   /** 原始用例路径及允许读取它的工作台根目录，用于报告与原用例双向关联 */
   sourceCasePath?: string;
   workspaceRoot?: string;
+  /** 默认产物目录中的执行 ID；调用方固定目录时仅用于清单标识 */
+  runId?: string;
   /** 是否生成 HTML 报告，默认 true（仅在给了 artifactDir 时生效） */
   writeReport?: boolean;
   env?: NodeJS.ProcessEnv;
@@ -159,11 +162,9 @@ export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
     await launched?.close();
     throw error;
   }
+  const runId = options.runId ?? randomUUID();
   const dir = artifactDir ? resolve(artifactDir) : '';
-  if (dir) {
-    await mkdir(dir, { recursive: true });
-    if (options.workspaceRoot) await writeRunManifest(dir, { caseYaml, caseFile: options.sourceCasePath, root: options.workspaceRoot });
-  }
+  if (dir) await mkdir(dir, { recursive: true });
 
   const steps: StepOutcome[] = [];
   let finalStatus: RunOutcome['status'] = 'passed';
@@ -247,6 +248,7 @@ export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
     }
   }
 
+  if (dir && options.workspaceRoot) await writeRunManifest(dir, { caseYaml, caseFile: options.sourceCasePath, root: options.workspaceRoot, outcome, runId });
   return outcome;
 }
 

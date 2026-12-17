@@ -6,6 +6,7 @@ import { resolveStepKeywords, stepKindOf } from '../lib/step_options.js';
 import { resolveStarterParams } from '../lib/start_config.js';
 import { emitWebYaml, precheckWebYaml, type WebStep } from '../lib/yaml_emit.js';
 import { loadOperatorConfigForTools } from '../runtime/operator-config.js';
+import { ensureLocalCaseId } from '../runtime/workspace.js';
 
 const TEXT = (value: unknown) => ({
   content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }],
@@ -145,7 +146,8 @@ export function registerWebCaseTools(server: McpServer): void {
         formats,
         stepKeywords,
       });
-      return TEXT({ yaml, precheck: precheckWebYaml(yaml) });
+      const assigned = ensureLocalCaseId(yaml);
+      return TEXT({ yaml: assigned.yaml, caseId: assigned.caseId, precheck: precheckWebYaml(assigned.yaml) });
     },
   );
 

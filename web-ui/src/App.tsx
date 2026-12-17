@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { App as AntApp, Button, Drawer, Empty, List, Modal, Segmented } from 'antd';
+import { App as AntApp, Button, Drawer, Empty, List, Modal, Segmented, Tag } from 'antd';
 import { BarChartOutlined, FileTextOutlined } from '@ant-design/icons';
 import { api } from './api/client';
 import type { ArtifactReport, CaseSummary, RunResult } from './api/types';
@@ -32,7 +32,6 @@ export default function App() {
   const [saving, setSaving] = useState(false);
   const [running, setRunning] = useState(false);
   const [reportRefresh, setReportRefresh] = useState(0);
-  const [reportDir, setReportDir] = useState('artifacts');
   const [reportPreview, setReportPreview] = useState<string | null>(null);
   const [runResult, setRunResult] = useState<RunResult | null>(null);
   const [workspace, setWorkspace] = useState('');
@@ -95,9 +94,9 @@ export default function App() {
     if (!activeFile) return false;
     setSaving(true);
     try {
-      await api.saveCase(activeFile, yaml);
-      hydrate(activeFile, yaml);
-      message.success('已保存，YAML 原文结构已保留');
+      const saved = await api.saveCase(activeFile, yaml);
+      hydrate(activeFile, saved.content);
+      message.success(saved.assignedCaseId ? '已保存并分配用例标识，后续报告将持续关联' : '已保存，YAML 原文结构已保留');
       await loadCases();
       return true;
     } catch (error) {
@@ -155,7 +154,7 @@ export default function App() {
           {view === 'cases' ? <>
             <CaseList cases={cases} dirs={dirs} dir={dir} activeFile={activeFile} loading={loadingList} onSelect={(item) => confirmDiscard(() => void loadCase(item.file))} onRefresh={() => void loadCases()} onOpenDir={(next) => confirmDiscard(() => setDir(next))} />
             <CaseDetail caseData={caseData} file={activeFile} drafts={drafts} taskIndex={taskIndex} yaml={yaml} basic={basic ?? EMPTY_BASIC} dirty={dirty} editable={editable} saving={saving} loading={loadingCase} running={running} onToggleEditable={() => setEditable(true)} onCancelEdit={() => { if (originalYaml.current) hydrate(activeFile, originalYaml.current); }} onSave={() => void save()} onRun={run} onHistory={() => void showHistory()} onChangeBasic={(patch) => { if (basic) apply(draftsByTask, { ...basic, ...patch }); }} onEditStep={(index) => setEditing({ open: true, index })} onDeleteStep={(index) => { if (basic) apply(draftsByTask.map((items, i) => i === taskIndex ? items.filter((_, step) => step !== index) : items), basic); }} onAddStep={() => setEditing({ open: true, index: null })} onChangeTask={changeTask} />
-          </> : <ReportView initialDir={reportDir} refreshKey={reportRefresh} previewFile={reportPreview} onPreviewChange={setReportPreview} />}
+          </> : <ReportView refreshKey={reportRefresh} previewFile={reportPreview} onPreviewChange={setReportPreview} onOpenCase={(file) => confirmDiscard(() => { setView('cases'); void loadCase(file); })} />}
         </div>
       </div>
       <Modal
@@ -164,7 +163,6 @@ export default function App() {
         width={620}
         onCancel={() => setRunResult(null)}
         footer={<><Button onClick={() => setRunResult(null)}>留在当前用例</Button><Button type="primary" onClick={() => {
-          if (runResult?.artifactDir) setReportDir(runResult.artifactDir);
           setReportPreview(runResult?.report?.relativePath ?? null);
           setRunResult(null);
           setView('reports');
@@ -172,8 +170,9 @@ export default function App() {
       >
         {runResult ? <div className="run-result"><p>{runResult.caseName}</p><p>已执行 {runResult.steps.length} 步，通过 {runResult.steps.filter((step) => step.status === 'passed').length} 步。</p>{runResult.error ? <p className="error-text">{runResult.error}</p> : null}{runResult.steps.filter((step) => step.error).map((step) => <p className="error-text" key={step.index}>第 {step.index + 1} 步：{step.error}</p>)}<p className="wrap-text">报告：{runResult.report?.path ?? '未生成'}</p></div> : null}
       </Modal>
-      <Drawer title="历史报告" open={history !== null} onClose={() => setHistory(null)} width={560}>
-        {history?.length ? <List dataSource={history} renderItem={(report) => <List.Item><List.Item.Meta title={<button type="button" className="path-button" onClick={() => { setReportPreview(report.file); setReportDir('artifacts'); setHistory(null); setView('reports'); }}>{report.name}</button>} description={new Date(report.modifiedAt).toLocaleString('zh-CN', { hour12: false })} /></List.Item>} /> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="当前用例还没有执行报告；运行后会自动出现在这里" />}
+      <Drawer title={`历史报告 · ${basic?.name ?? ''}`} open={history !== null} onClose={() => setHistory(null)} width={620}>
+        <div className="history-case"><span className="meta-label">所属用例</span><span>{basic?.name}</span><span className="mono">{cases.find((item) => item.file === activeFile)?.id}</span></div>
+        {history?.length ? <List dataSource={history} renderItem={(report) => <List.Item actions={[<Button key="open" type="link" onClick={() => { setReportPreview(report.file); setHistory(null); setView('reports'); }}>查看报告</Button>]}><List.Item.Meta title={<span>{new Date(report.startedAt ?? report.modifiedAt).toLocaleString('zh-CN', { hour12: false })} <Tag color={report.status === 'passed' ? 'success' : 'error'}>{report.status === 'passed' ? '通过' : report.status === 'failed' ? '断言失败' : '执行异常'}</Tag></span>} description={`通过 ${report.passedCount ?? '-'} / ${report.stepCount ?? '-'} 步 · ${report.name}`} /></List.Item>} /> : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="当前用例还没有执行报告；运行后会自动出现在这里" />}
       </Drawer>
       <StepEditDrawer open={editing.open} taskIndex={taskIndex} index={editing.index} draft={editing.index === null ? null : drafts[editing.index] ?? null} onCancel={() => setEditing({ open: false, index: null })} onSubmit={(task, index, draft) => { if (!basic) return; apply(draftsByTask.map((items, i) => i === task ? (index === null ? [...items, draft] : items.map((item, step) => step === index ? draft : item)) : items), basic); setEditing({ open: false, index: null }); }} />
     </>

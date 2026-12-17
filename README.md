@@ -71,13 +71,16 @@ node build/server/case-server.js --root="D:\my-cases"
 
 ## 执行报告
 
-`run_web_case` 传入 `artifactDir` 时会往该目录写三样东西；不传则默认写入 `WEBUI_CASES_ROOT/artifacts/<用例名>-<标识>/`，默认根目录为仓库 `cases/`。工作台以 `npm run ui:start` 启动时读取同一目录，可递归发现子目录用例并回看报告：
+`run_web_case` 传入 `artifactDir` 时会往该目录写执行产物；不传则默认写入 `WEBUI_CASES_ROOT/artifacts/<用例名>-<标识>/<运行 ID>/`，默认根目录为仓库 `cases/`。工作台以 `npm run ui:start` 启动时读取同一目录，可递归发现子目录用例并回看报告。
+
+用例首次生成或保存时获得稳定 `meta.caseId`。报告旁的 `run.json` 记录用例 ID、原文件路径、执行状态和步骤统计，使报告页与用例详情可以相互跳转，改名或编辑步骤也不会丢失历史关联。
 
 ```
 <artifactDir>/
   report-2026-12-10T08-47-55-900Z.html   执行报告（单文件，截图已内嵌）
   step-01.png  step-02.png  ...           每步截图
   用例名.yaml                              本次执行的用例副本
+  run.json                                 用例绑定与本次执行结果清单
 ```
 
 报告是**自包含单文件**（不引用任何 CDN / 外链，截图以 base64 内嵌），直接双击或用浏览器打开即可：
