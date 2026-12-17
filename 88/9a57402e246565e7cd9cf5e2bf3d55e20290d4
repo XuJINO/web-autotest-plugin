@@ -1,0 +1,107 @@
+web-ui/src/components/CaseList.tsx
+  s_1f645c40dd34ab::t_46311dd1406a82 41
+  s_1f645c40dd34ab::t_6d6c1e48aaa19c 36
+  s_1f645c40dd34ab::t_4e75219354c24f 74
+tests/executor.e2e.test.ts
+  s_1f645c40dd34ab::t_c7172562096f39 103-104
+  s_1f645c40dd34ab::t_5daa1ad34d88a4 112-115
+  s_1f645c40dd34ab::t_4cade7076aa936 5
+package.json
+  s_1f645c40dd34ab::t_9cb0ee9a68334a 38-39
+mcp-server/src/server/case-server.ts
+  s_1f645c40dd34ab::t_7091d9ef268f34 240-244,246-250,259
+  s_1f645c40dd34ab::t_fa64002887cdfd 288-289
+  s_1f645c40dd34ab::t_43e1a2036ab58e 332
+  s_1f645c40dd34ab::t_5fe43263ade730 85
+  s_1f645c40dd34ab::t_873732787ff44c 143-145,147-148
+  s_1f645c40dd34ab::t_e93f5e6e4b5d99 13
+  s_1f645c40dd34ab::t_d7eb3a84ca20ca 87,91,93-94,97,102-119
+  s_1f645c40dd34ab::t_5bfde4ddd52c32 223
+  s_1f645c40dd34ab::t_ddc55ffbb0f2f4 20
+README.md
+  s_1f645c40dd34ab::t_de526268e76682 74
+  s_1f645c40dd34ab::t_5fbfc288f0e422 50
+  s_1f645c40dd34ab::t_ecd4a10875eb23 131
+web-ui/src/api/types.ts
+  s_1f645c40dd34ab::t_53e5fc171411ee 13
+  s_1f645c40dd34ab::t_ca8f3a85539e65 2
+cases/local-search.yaml
+  s_1f645c40dd34ab::t_a71c432cffad3a 1-22
+mcp-server/src/runtime/workspace.ts
+  s_1f645c40dd34ab::t_f1a46aff696961 1-3,5,7-18,20,27-46,49-60
+  s_1f645c40dd34ab::t_18c8e99e426c65 4
+  s_1f645c40dd34ab::t_1c27b60a976527 19
+  s_1f645c40dd34ab::t_34cc73b689dc32 21-26
+  s_1f645c40dd34ab::t_b8204abc397050 6
+  s_1f645c40dd34ab::t_0cb522fbbf36ff 47-48
+dsh/README.md
+  s_1f645c40dd34ab::t_5f9f3445d69082 58
+web-ui/src/api/client.ts
+  s_1f645c40dd34ab::t_94376b8b2485e1 27
+.gitignore
+  s_1f645c40dd34ab::t_282fd973b18925 13
+skills/web-case/SKILL.md
+  s_1f645c40dd34ab::t_ce329149c5cc09 102
+  s_1f645c40dd34ab::t_8943729350568d 48
+  s_1f645c40dd34ab::t_150c71e28872a3 52
+web-ui/README.md
+  s_1f645c40dd34ab::t_5e2c2054e8500a 50-52,54
+  s_1f645c40dd34ab::t_45d0724767f066 43
+  s_1f645c40dd34ab::t_d646a21589c23b 11,13-15
+mcp-server/src/tools/browser.ts
+  s_1f645c40dd34ab::t_23b9e65ad802e7 129
+  s_1f645c40dd34ab::t_6724f20d2e61af 104-105
+  s_1f645c40dd34ab::t_f682983a2ea085 13
+  s_1f645c40dd34ab::t_76a87b2558db5b 118,121
+mcp-server/src/runtime/executor.ts
+  s_1f645c40dd34ab::t_39e40f667f8041 125-127
+  s_1f645c40dd34ab::t_161764d7868c20 163-166
+  s_1f645c40dd34ab::t_190a81d6f5eeff 20
+web-ui/src/components/CaseDetail.tsx
+  s_1f645c40dd34ab::t_1f1bf068f9b1a0 34
+  s_1f645c40dd34ab::t_82cd5b7b0d8872 54-55
+  s_1f645c40dd34ab::t_1a2d5038239c87 25
+  s_1f645c40dd34ab::t_ba3027e3453166 3
+web-ui/src/App.tsx
+  s_1f645c40dd34ab::t_a4190046021261 5
+  s_1f645c40dd34ab::t_b3e4246b90791e 2
+  s_1f645c40dd34ab::t_dfbc21d75c577c 110-111
+  s_1f645c40dd34ab::t_0d4ef2886969c7 153
+  s_1f645c40dd34ab::t_369ac030a3f73b 175-177
+  s_1f645c40dd34ab::t_9617619c18033d 157
+  s_1f645c40dd34ab::t_3d0dbe55299d70 124-144
+  s_1f645c40dd34ab::t_5f669d1999a3a9 38-39
+  s_1f645c40dd34ab::t_f07ac13c4a9c87 50
+  s_1f645c40dd34ab::t_64a589e6f77e19 94-95,102,106-107
+web-ui/src/components/ReportView.tsx
+  s_1f645c40dd34ab::t_4de06810813635 19
+  s_1f645c40dd34ab::t_0b83c067872302 33
+  s_1f645c40dd34ab::t_80b7fb2928ded0 2
+cordis.patch.yml
+  s_1f645c40dd34ab::t_5b01f6d92d3d05 31-33
+tests/case-workspace.test.ts
+  s_1f645c40dd34ab::t_2771e14898593c 96-103
+  s_1f645c40dd34ab::t_e2784d2c4177a2 3
+  s_1f645c40dd34ab::t_1fa73770c51bd1 71,73-80
+  s_1f645c40dd34ab::t_083281c5eb40c2 88-93
+  s_1f645c40dd34ab::t_7f2955c3870a72 8
+  s_1f645c40dd34ab::t_76292dca9019c0 10
+web-ui/src/styles/app.scss
+  s_1f645c40dd34ab::t_09bdcde89b4d3f 11-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "889a57402e246565e7cd9cf5e2bf3d55e20290d4",
+  "prompts": {},
+  "sessions": {
+    "s_1f645c40dd34ab": {
+      "agent_id": {
+        "tool": "iclaw",
+        "id": "2b29b5b0",
+        "model": "unknown"
+      },
+      "human_author": "Jin Xu （徐缙） <1541742536@qq.com>"
+    }
+  }
+}
