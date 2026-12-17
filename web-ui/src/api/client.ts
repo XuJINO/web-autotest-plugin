@@ -1,13 +1,16 @@
-import type { ArtifactList, CaseDetail, CaseListResponse } from './types';
+import type { ArtifactList, CaseDetail, CaseListResponse, RunResult } from './types';
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
   });
-  const data = await response.json();
+  const data = await response.json() as { error?: string; validationErrors?: { path: string; message: string; fix?: string }[] };
   if (!response.ok || (data && data.error)) {
-    throw new Error(data?.error ?? `请求失败（${response.status}）`);
+    const validation = Array.isArray(data?.validationErrors)
+      ? '\n' + data.validationErrors.map((item: { path: string; message: string; fix?: string }) => `${item.path}：${item.message}${item.fix ? `\n修复：${item.fix}` : ''}`).join('\n')
+      : '';
+    throw new Error(`${data?.error ?? `请求失败（${response.status}）`}${validation}`);
   }
   return data as T;
 }
@@ -20,6 +23,7 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify({ file, content }),
     }),
+  runCase: (file: string, taskIndex = 0) => request<RunResult>('/api/run', { method: 'POST', body: JSON.stringify({ file, taskIndex }) }),
   listArtifacts: (dir = '') => request<ArtifactList>(`/api/artifacts?dir=${encodeURIComponent(dir)}`),
   /** 图片走同源直链，浏览器可直接 <img src> */
   imageUrl: (file: string) => `/api/image?file=${encodeURIComponent(file)}`,

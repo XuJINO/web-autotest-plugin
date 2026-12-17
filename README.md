@@ -33,7 +33,7 @@ plugin_manager action=install_bundle target=D:\github\web-autotest-plugin
 
 ## 本地用例工作台
 
-除 MCP 外还带一个本地前端：浏览用例、查看详情、编辑步骤并保存回 YAML，也能回看执行报告与截图。
+除 MCP 外还带一个本地前端：按目录浏览用例、查看与编辑完整步骤、保存 YAML、运行当前任务并回看执行报告与截图。
 
 ```powershell
 npm run ui:install    # 首次

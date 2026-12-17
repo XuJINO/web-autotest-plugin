@@ -12,6 +12,11 @@ import { existsSync, statSync } from 'node:fs';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, isAbsolute, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
+import { runWebCase } from '../runtime/executor.js';
+import { validateCaseYaml } from '../lib/case_yaml_validation.js';
+import { loadOperatorConfigForTools } from '../runtime/operator-config.js';
+import { normalizePlatform } from '../lib/yaml_contract_registry.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_PORT = 5320;
@@ -63,8 +68,40 @@ async function readBody(req: IncomingMessage): Promise<string> {
 const CASE_EXT = new Set(['.yaml', '.yml']);
 const IMG_EXT: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 
+function countFlowSteps(flow: unknown[]): number {
+  return flow.reduce<number>((sum, raw) => {
+    const nested = (raw as { caseAssertList?: unknown[] })?.caseAssertList;
+    return sum + 1 + (Array.isArray(nested) ? nested.length : 0);
+  }, 0);
+}
+
+function normalizeMeta(value: unknown): Record<string, unknown> {
+  if (!Array.isArray(value)) return value && typeof value === 'object' ? value as Record<string, unknown> : {};
+  return Object.assign({}, ...value.map((item) => item && typeof item === 'object' ? item : {})) as Record<string, unknown>;
+}
+
+/** 仅提取列表摘要；结构不完整时回退文件名，不能让一条坏用例拖垮整个目录。 */
+async function caseSummary(full: string, root: string): Promise<Record<string, unknown>> {
+  const stat = statSync(full);
+  let name = full.slice(full.lastIndexOf('\\') + 1).replace(/\.ya?ml$/i, '');
+  let platform = '';
+  let stepCount = 0;
+  let taskCount = 0;
+  try {
+    const doc = parseYaml(await readFile(full, 'utf8')) as Record<string, unknown>;
+    const meta = normalizeMeta(doc?.meta);
+    const tasks = Array.isArray(doc?.tasks) ? doc.tasks : [];
+    name = typeof meta.name === 'string' && meta.name ? meta.name : name;
+    platform = typeof meta.platform === 'string' ? meta.platform : '';
+    taskCount = tasks.length;
+    stepCount = tasks.reduce((sum, task) => sum + (Array.isArray((task as { flow?: unknown[] })?.flow) ? countFlowSteps((task as { flow: unknown[] }).flow) : 0), 0);
+  } catch { /* 在详情中展示原始内容与解析错误 */ }
+  return { name, file: relative(root, full).replace(/\\/g, '/'), size: stat.size, modifiedAt: stat.mtime.toISOString(), platform, stepCount, taskCount };
+}
+
 export async function startCaseServer(options: Options): Promise<{ close: () => Promise<void>; port: number }> {
   const root = resolve(options.root);
+  let running = false;
   await mkdir(root, { recursive: true });
   const webRoot = options.webRoot ? resolve(options.webRoot) : null;
 
@@ -84,23 +121,13 @@ export async function startCaseServer(options: Options): Promise<{ close: () => 
         if (!dir) return json(res, 400, { error: '目录越界' });
         if (!existsSync(dir)) return json(res, 200, { dir, cases: [] });
         const entries = await readdir(dir, { withFileTypes: true });
-        const cases = entries
+        const cases = (await Promise.all(entries
           .filter((entry) => entry.isFile() && CASE_EXT.has(extname(entry.name).toLowerCase()))
-          .map((entry) => {
-            const full = join(dir, entry.name);
-            const stat = statSync(full);
-            return {
-              name: entry.name.replace(/\.ya?ml$/i, ''),
-              file: relative(root, full).replace(/\\/g, '/'),
-              size: stat.size,
-              modifiedAt: stat.mtime.toISOString(),
-            };
-          })
-          .sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
+          .map((entry) => caseSummary(join(dir, entry.name), root))))
+          .sort((a, b) => String(b.modifiedAt).localeCompare(String(a.modifiedAt)));
 
-        // 顺带列出子目录，便于切换到产物目录
         const dirs = entries
-          .filter((entry) => entry.isDirectory())
+          .filter((entry) => entry.isDirectory() && !['node_modules', 'dist', '.git'].includes(entry.name))
           .map((entry) => relative(root, join(dir, entry.name)).replace(/\\/g, '/'));
         return json(res, 200, { dir: relative(root, dir).replace(/\\/g, '/') || '', cases, dirs });
       }
@@ -121,29 +148,96 @@ export async function startCaseServer(options: Options): Promise<{ close: () => 
         if (!file) return json(res, 400, { error: '路径越界' });
         if (!CASE_EXT.has(extname(file).toLowerCase())) return json(res, 400, { error: '只允许保存 .yaml / .yml' });
         if (typeof body.content !== 'string') return json(res, 400, { error: '缺少 content' });
+        try {
+          const doc = parseYaml(body.content) as Record<string, unknown>;
+          const meta = normalizeMeta(doc?.meta);
+          const platform = normalizePlatform(meta.platform);
+          if (platform !== 'Web' && platform !== 'H5') return json(res, 400, { error: '仅支持保存 Web/H5 用例' });
+          const bundle = await loadOperatorConfigForTools();
+          const validation = validateCaseYaml(body.content, {
+            isNewCase: false,
+            expectedPlatform: platform,
+            startConfig: bundle.startConfig.ok ? bundle.startConfig.schema : null,
+            startConfigError: bundle.startConfig.ok ? undefined : bundle.startConfig.reason,
+            stepOptions: bundle.stepOptions.ok ? bundle.stepOptions.schema : null,
+            stepOptionsError: bundle.stepOptions.ok ? undefined : bundle.stepOptions.reason,
+          });
+          if (!validation.valid) return json(res, 400, { error: '用例校验未通过，文件未修改', validation, validationErrors: validation.errors });
+        } catch (error) {
+          return json(res, 400, { error: `YAML 无法解析，文件未修改：${error instanceof Error ? error.message : String(error)}` });
+        }
         await mkdir(dirname(file), { recursive: true });
         await writeFile(file, body.content, 'utf8');
         return json(res, 200, { ok: true, file: relative(root, file).replace(/\\/g, '/'), size: Buffer.byteLength(body.content) });
       }
 
-      // ---------- 产物：报告与截图 ----------
+      // ---------- 在本地浏览器执行已保存的用例 ----------
+      if (path === '/api/run' && req.method === 'POST') {
+        if (running) return json(res, 409, { error: '已有一条用例正在执行，请等待完成后再运行' });
+        const body = JSON.parse(await readBody(req)) as { file?: string; taskIndex?: number };
+        const file = safeResolve(root, body.file ?? '');
+        if (!file || !CASE_EXT.has(extname(file).toLowerCase())) return json(res, 400, { error: '用例路径无效' });
+        if (!existsSync(file)) return json(res, 404, { error: '用例不存在' });
+        const taskIndex = body.taskIndex ?? 0;
+        if (!Number.isInteger(taskIndex) || taskIndex < 0) return json(res, 400, { error: '任务序号无效' });
+        const content = await readFile(file, 'utf8');
+        const doc = parseYaml(content) as Record<string, unknown>;
+        const tasks = Array.isArray(doc?.tasks) ? doc.tasks : [];
+        if (!tasks[taskIndex]) return json(res, 400, { error: '选择的任务不存在' });
+        const meta = normalizeMeta(doc?.meta);
+        const platform = normalizePlatform(meta.platform);
+        if (platform !== 'Web' && platform !== 'H5') return json(res, 400, { error: '仅支持 Web/H5 用例' });
+        const bundle = await loadOperatorConfigForTools();
+        // 工作台按当前选中的任务执行。投影仅用于校验/执行，不改写原多任务文件。
+        const runnableContent = stringifyYaml({ ...doc, tasks: [tasks[taskIndex]] }, { lineWidth: 0 });
+        const validation = validateCaseYaml(runnableContent, {
+          isNewCase: false,
+          expectedPlatform: platform,
+          startConfig: bundle.startConfig.ok ? bundle.startConfig.schema : null,
+          startConfigError: bundle.startConfig.ok ? undefined : bundle.startConfig.reason,
+          stepOptions: bundle.stepOptions.ok ? bundle.stepOptions.schema : null,
+          stepOptionsError: bundle.stepOptions.ok ? undefined : bundle.stepOptions.reason,
+        });
+        if (!validation.valid) return json(res, 400, { error: '当前任务校验未通过', validation, validationErrors: validation.errors });
+        const taskName = typeof (tasks[taskIndex] as { name?: unknown })?.name === 'string' ? String((tasks[taskIndex] as { name: string }).name) : `task-${taskIndex + 1}`;
+        const runDir = safeResolve(root, join('artifacts', `${new Date().toISOString().replace(/[:.]/g, '-')}-${taskName.replace(/[<>:"/\\|?*]/g, '_')}`));
+        if (!runDir) return json(res, 400, { error: '产物路径无效' });
+        running = true;
+        try {
+          const result = await runWebCase({ caseYaml: runnableContent, artifactDir: runDir, allowedOrigins: [], taskIndex: 0, caseFileName: `${taskName}.yaml` });
+          return json(res, 200, {
+            ...result,
+            artifactDir: relative(root, runDir).replace(/\\/g, '/'),
+            report: result.report ? { ...result.report, relativePath: relative(root, result.report.path).replace(/\\/g, '/') } : undefined,
+          });
+        } finally {
+          running = false;
+        }
+      }
+
+      // ---------- 产物：报告与截图（按当前目录分组） ----------
       if (path === '/api/artifacts' && req.method === 'GET') {
         const dir = safeResolve(root, url.searchParams.get('dir') ?? '');
         if (!dir) return json(res, 400, { error: '目录越界' });
-        if (!existsSync(dir)) return json(res, 200, { reports: [], shots: [] });
+        if (!existsSync(dir)) return json(res, 200, { dir: '', reports: [], shots: [], dirs: [] });
         const entries = await readdir(dir, { withFileTypes: true });
         const reports = entries
           .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.html'))
           .map((entry) => {
-            const stat = statSync(join(dir, entry.name));
-            return { name: entry.name, file: relative(root, join(dir, entry.name)).replace(/\\/g, '/'), modifiedAt: stat.mtime.toISOString() };
+            const full = join(dir, entry.name);
+            const stat = statSync(full);
+            return { name: entry.name, file: relative(root, full).replace(/\\/g, '/'), modifiedAt: stat.mtime.toISOString(), size: stat.size };
           })
           .sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
         const shots = entries
           .filter((entry) => entry.isFile() && IMG_EXT[extname(entry.name).toLowerCase()])
-          .map((entry) => relative(root, join(dir, entry.name)).replace(/\\/g, '/'))
-          .sort();
-        return json(res, 200, { reports, shots });
+          .map((entry) => {
+            const full = join(dir, entry.name);
+            return { name: entry.name, file: relative(root, full).replace(/\\/g, '/'), modifiedAt: statSync(full).mtime.toISOString() };
+          })
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+        const dirs = entries.filter((entry) => entry.isDirectory()).map((entry) => relative(root, join(dir, entry.name)).replace(/\\/g, '/'));
+        return json(res, 200, { dir: relative(root, dir).replace(/\\/g, '/'), reports, shots, dirs });
       }
 
       // ---------- 原始文件（截图 / 报告） ----------
@@ -168,6 +262,13 @@ export async function startCaseServer(options: Options): Promise<{ close: () => 
         const data = await readFile(file);
         res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
         return res.end(data);
+      }
+
+      // ---------- 公开演示站：只读服务，不参与用例列表 ----------
+      if (path === '/demo/' || path === '/demo/index.html') {
+        const demo = resolve(root, 'site', 'index.html');
+        if (demo.startsWith(root) && existsSync(demo)) return text(res, 200, await readFile(demo, 'utf8'), 'text/html; charset=utf-8');
+        return json(res, 404, { error: '未配置演示页面' });
       }
 
       // ---------- 静态前端 ----------
@@ -195,8 +296,9 @@ export async function startCaseServer(options: Options): Promise<{ close: () => 
   });
 
   await new Promise<void>((done) => server.listen(options.port, '127.0.0.1', done));
+  const address = server.address();
   return {
-    port: options.port,
+    port: address && typeof address === 'object' ? address.port : options.port,
     close: () => new Promise<void>((done) => server.close(() => done())),
   };
 }

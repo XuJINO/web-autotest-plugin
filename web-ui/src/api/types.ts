@@ -3,6 +3,9 @@ export type CaseSummary = {
   file: string;
   size: number;
   modifiedAt: string;
+  platform?: string;
+  stepCount?: number;
+  taskCount?: number;
 };
 
 export type CaseListResponse = {
@@ -20,22 +23,38 @@ export type ArtifactReport = {
   name: string;
   file: string;
   modifiedAt: string;
+  size?: number;
+};
+
+export type ArtifactShot = {
+  name: string;
+  file: string;
+  modifiedAt: string;
 };
 
 export type ArtifactList = {
+  dir: string;
   reports: ArtifactReport[];
-  shots: string[];
+  shots: ArtifactShot[];
+  dirs: string[];
 };
 
-/** 一条 flow 项：动作或断言。断言保持独立步骤，通过 parentIndex 关联到上方动作。 */
 export type ParsedStep = {
   index: number;
   keyword: string;
   value: string;
   params: Record<string, unknown>;
   kind: 'action' | 'assert';
-  /** 断言所属动作的下标（仅用于视觉缩进） */
   parentIndex?: number | null;
+  location?:
+    | { type: 'flow'; index: number }
+    | { type: 'nested-assert'; parentIndex: number; assertIndex: number; parentKeyword: string };
+  raw?: Record<string, unknown>;
+};
+
+export type ParsedTask = {
+  name: string;
+  steps: ParsedStep[];
   raw: Record<string, unknown>;
 };
 
@@ -47,8 +66,38 @@ export type ParsedCase = {
   url: string;
   appId?: string;
   steps: ParsedStep[];
+  tasks: ParsedTask[];
   meta: Record<string, unknown>;
+  metaEntries: Record<string, unknown>[];
+  metaIsArray: boolean;
   starter: Record<string, unknown>;
+  starterKey: string;
+  entryKey: string;
   taskName: string;
   raw: Record<string, unknown>;
+};
+
+export type RunStep = {
+  index: number;
+  keyword: string;
+  description: string;
+  status: 'passed' | 'failed';
+  durationMs: number;
+  actual?: string;
+  expected?: string;
+  screenshot?: string;
+  error?: string;
+};
+
+export type RunResult = {
+  status: 'passed' | 'failed' | 'error';
+  caseName: string;
+  platform: string;
+  url: string;
+  startedAt: string;
+  finishedAt: string;
+  steps: RunStep[];
+  error?: string;
+  report?: { path: string; fileUrl: string; relativePath: string };
+  artifactDir?: string;
 };

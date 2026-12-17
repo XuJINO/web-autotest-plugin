@@ -9,4 +9,5 @@ data/
 web-ui/dist/
 web-ui/node_modules/
 web-ui/.demo/report-*.html
+web-ui/.demo/artifacts/
 web-ui/tsconfig.tsbuildinfo

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>酒店搜索演示</title>
+  <style>
+    body { font: 16px/1.6 system-ui, sans-serif; max-width: 760px; margin: 50px auto; padding: 0 24px; color: #1f2937; }
+    input, button { font: inherit; padding: 10px 14px; margin-right: 8px; }
+    button { cursor: pointer; }
+    .card { padding: 18px; border: 1px solid #d9e2ec; border-radius: 8px; margin-top: 12px; }
+    #message { color: #1677ff; min-height: 28px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <h1>酒店搜索</h1>
+  <label for="city">目的地</label>
+  <input id="city" value="上海" aria-label="目的地">
+  <button id="search" type="button">搜索酒店</button>
+  <div id="message" role="status"></div>
+  <section id="results" aria-live="polite"></section>
+  <script>
+    document.getElementById('search').addEventListener('click', () => {
+      const city = document.getElementById('city').value;
+      document.getElementById('message').textContent = '已找到' + city + '的酒店';
+      document.getElementById('results').innerHTML = '<article class="hotel-card"><h2>城市中心酒店</h2><p>可订 · 含早餐</p></article><article class="hotel-card"><h2>江畔商务酒店</h2><p>可订 · 免费取消</p></article>';
+    });
+  </script>
+</body>
+</html>

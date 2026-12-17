@@ -62,7 +62,7 @@ export type RunOutcome = {
 };
 
 /** 从 flow 项里取 [{keyword, value, params}]。 */
-export function readFlow(caseYaml: string): { name: string; platform: string; url: string; steps: { keyword: string; value?: unknown; params: Record<string, unknown> }[] } {
+export function readFlow(caseYaml: string, taskIndex = 0): { name: string; platform: string; url: string; steps: { keyword: string; value?: unknown; params: Record<string, unknown> }[] } {
   const root = parseCaseYaml(caseYaml);
   const meta = normalizeMeta(root.meta) ?? {};
   const name = typeof meta.name === 'string' && meta.name.trim() ? meta.name.trim() : '未命名用例';
@@ -83,23 +83,26 @@ export function readFlow(caseYaml: string): { name: string; platform: string; ur
   if (!url) throw new Error('用例缺少 webStarter.entry_url，无法确定入口地址');
 
   const tasks = Array.isArray(root.tasks) ? root.tasks : [];
-  const flow = Array.isArray((tasks[0] as { flow?: unknown[] })?.flow) ? ((tasks[0] as { flow: unknown[] }).flow) : [];
-  const steps = flow.map((raw) => {
+  const flow = Array.isArray((tasks[taskIndex] as { flow?: unknown[] })?.flow) ? ((tasks[taskIndex] as { flow: unknown[] }).flow) : [];
+  const readStep = (raw: unknown, nested = false) => {
     const item = (raw ?? {}) as Record<string, unknown>;
-    const keyword = Object.keys(item).find((key) => !['_env', 'stepKey', 'templateId', 'refStepId'].includes(key)) ?? '';
-    const value = item[keyword];
+    const keyword = nested
+      ? Object.keys(item).find((key) => !['_env', 'stepKey', 'templateId', 'refStepId', 'caseAssertList', 'assertContext', 'stepContext'].includes(key) && key.toLowerCase().includes('assert')) ?? 'aiAssert'
+      : Object.keys(item).find((key) => !['_env', 'stepKey', 'templateId', 'refStepId', 'caseAssertList'].includes(key)) ?? '';
+    const value = nested ? (item.assertContext ?? item.stepContext ?? item[keyword]) : item[keyword];
     const params: Record<string, unknown> = {};
-    if (value && typeof value === 'object' && !Array.isArray(value)) {
-      Object.assign(params, value as Record<string, unknown>);
-    }
+    if (value && typeof value === 'object' && !Array.isArray(value)) Object.assign(params, value);
     for (const [key, val] of Object.entries(item)) {
-      if (key !== keyword) params[key] = val;
+      if (key !== keyword && !['caseAssertList', 'assertContext', 'stepContext'].includes(key)) params[key] = val;
     }
-    return {
-      keyword,
-      value: value && typeof value === 'object' ? undefined : (value as unknown),
-      params,
-    };
+    return { keyword, value: value && typeof value === 'object' ? undefined : value, params };
+  };
+  const steps = flow.flatMap((raw) => {
+    const step = readStep(raw);
+    const nested = Array.isArray((raw as { caseAssertList?: unknown[] })?.caseAssertList)
+      ? (raw as { caseAssertList: unknown[] }).caseAssertList.map((item) => readStep(item, true))
+      : [];
+    return [step, ...nested];
   });
   return { name, platform, url, steps };
 }
@@ -116,6 +119,8 @@ type RunOptions = {
   autoLaunchBrowser?: boolean;
   /** 用例文件名（写进 artifactDir 的副本名），默认按用例名生成 */
   caseFileName?: string;
+  /** 执行哪个任务；MCP 默认首个任务，工作台可指定当前任务 */
+  taskIndex?: number;
   /** 是否生成 HTML 报告，默认 true（仅在给了 artifactDir 时生效） */
   writeReport?: boolean;
   env?: NodeJS.ProcessEnv;
@@ -124,7 +129,7 @@ type RunOptions = {
 export async function runWebCase(options: RunOptions): Promise<RunOutcome> {
   const { caseYaml, artifactDir, viewport, userAgent, allowedOrigins, env = process.env } = options;
   const startedAt = new Date().toISOString();
-  const parsed = readFlow(caseYaml);
+  const parsed = readFlow(caseYaml, options.taskIndex ?? 0);
   const origin = new URL(parsed.url).origin;
   if (allowedOrigins && allowedOrigins.length > 0 && !allowedOrigins.includes(origin)) {
     throw new Error(`入口地址 ${origin} 不在白名单内：${allowedOrigins.join('、')}`);
@@ -331,7 +336,8 @@ async function performStep(
   }
   if (step.keyword === 'aiExecuteScript') {
     // 脚本里常自带轮询等待，给足命令超时，避免脚本还没到点就被 CDP 掐断。
-    outcome.actual = String(await evaluate(client, sessionId, String(step.value ?? ''), SCRIPT_TIMEOUT_MS));
+    const result = await evaluate(client, sessionId, String(step.value ?? ''), SCRIPT_TIMEOUT_MS);
+    outcome.actual = typeof result === 'string' ? result : JSON.stringify(result);
     return;
   }
   if (step.keyword.includes('Assert')) {

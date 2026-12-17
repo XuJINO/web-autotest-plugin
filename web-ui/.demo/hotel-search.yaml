@@ -1,25 +1,53 @@
 meta:
-  - name: 酒店搜索测试
+  - name: 酒店搜索演示
   - platform: Web
   - aiModelName: qwen3-vl-plus
-goal: 验证按城市搜索后结果列表至少返回一家酒店。
+goal: 验证输入城市后能展示搜索结果；第二个任务用于展示长内容与复杂参数不会丢失。
 webStarter:
-  entry_url: '{"url":"https://example.com/hotel"}'
-  viewportWidth: '{"width":1280}'
+  entry_url: '{"url":"http://127.0.0.1:5320/demo/"}'
+  viewportWidth: 1280
+  viewportHeight: 800
 tasks:
-  - name: 酒店搜索测试
+  - name: 搜索并校验结果
+    description: 可直接在本地浏览器运行的主流程
     flow:
-      - aiTap: 打开城市下拉
-        selector: "#city-select"
       - aiInput: 上海
-        locate: "#city-input"
-      - aiTap: 点击搜索按钮
-        selector: "#search-submit"
+        locate: "#city"
+      - aiTap: 点击搜索酒店
+        xpath: "#search"
       - aiWaitFor: 等待结果列表
-        selector: "#results"
+        xpath: "#results .hotel-card"
         timeout: 5000
-      - aiAssert: 搜索结果列表至少包含一家酒店
-        selector: "#results .hotel-card"
-        expected: min:1
-      - aiAssert: 页面显示搜索成功提示
-        xpath: //div[@class='toast']
+      - aiAssert: 搜索结果至少两家：min:2
+        xpath: "#results .hotel-card"
+        action:
+          verify: contains
+          key: text
+          value: 酒店
+        errorMessage: 搜索结果未达预期
+      - aiAssert: 页面显示搜索成功提示：text:已找到上海的酒店
+        xpath: "#message"
+  - name: 完整展示回归任务
+    flow:
+      - aiExecuteScript: |-
+          (() => {
+            const summary = '这是一段用于验证长步骤完整展示的操作说明，换行与空格都应当保留。';
+            document.querySelector('#search').click();
+            const result = document.querySelector('#message')?.textContent || summary;
+            return { summary, result };
+          })()
+        caseAssertList:
+          - assertContext: 嵌套断言：验证页面有搜索结果
+            xpath: "#results .hotel-card"
+            action:
+              verify: contains
+              key: text
+              value: 酒店
+            errorMessage: 嵌套断言也应显示并保留
+      - aiAssert: 验证复杂对象、数组及多行文本完整展示
+        xpath: ".hotel-card"
+        action:
+          verify: contains
+          key: text
+          value: 酒店
+        errorMessage: 当结果列表为空时应显示此错误信息，不能因长文本截断而无法定位问题

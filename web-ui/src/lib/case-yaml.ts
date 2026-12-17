@@ -1,35 +1,24 @@
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
-import type { ParsedCase, ParsedStep } from '../api/types';
+import type { ParsedCase, ParsedTask } from '../api/types.js';
 
-/**
- * 用例 YAML 的解析与回写。
- *
- * 关键约束：**保持 flow 的原有平铺顺序**。
- * 断言在源 YAML 里可能是独立步骤（平铺），也可能是挂在动作的 caseAssertList 里（嵌套）。
- * 回写时如果擅自把平铺改成嵌套，用例语义就变了，所以这里只做「读出来、写回去」，
- * 视觉上再通过样式把断言缩进到所属动作下，不改数据结构。
- */
-
+/** 原始 YAML 是唯一保存基准；草稿仅替换用户编辑的字段，不重建未知结构。 */
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
-/** meta 在 YAML 里是数组形态（平台导出的样子），这里收纳成对象便于取值。 */
+function clone<T>(value: T): T {
+  return value === undefined ? value : JSON.parse(JSON.stringify(value)) as T;
+}
+
 function normalizeMeta(value: unknown): Record<string, unknown> {
-  if (Array.isArray(value)) {
-    const merged: Record<string, unknown> = {};
-    for (const item of value) {
-      if (item && typeof item === 'object') Object.assign(merged, item as Record<string, unknown>);
-    }
-    return merged;
-  }
+  if (Array.isArray(value)) return Object.assign({}, ...value.map(asRecord));
   return asRecord(value);
 }
 
-const META_KEYS = new Set(['_env', 'stepKey', 'templateId', 'refStepId', 'caseAssertList']);
+const STEP_META_KEYS = new Set(['_env', 'stepKey', 'templateId', 'refStepId', 'caseAssertList', 'assertContext', 'stepContext']);
 
 export function isAssertKeyword(keyword: string): boolean {
-  return /assert/i.test(keyword);
+  return !STEP_META_KEYS.has(keyword) && /assert/i.test(keyword);
 }
 
 export function parseEntryUrl(starter: Record<string, unknown>): string {
@@ -37,149 +26,222 @@ export function parseEntryUrl(starter: Record<string, unknown>): string {
   if (typeof raw === 'string') {
     const text = raw.trim();
     if (text.startsWith('{')) {
-      try {
-        return String((JSON.parse(text) as { url?: unknown }).url ?? '');
-      } catch {
-        return text;
-      }
+      try { return String((JSON.parse(text) as { url?: unknown }).url ?? ''); }
+      catch { return text; }
     }
     return text;
   }
-  if (raw && typeof raw === 'object') return String((raw as { url?: unknown }).url ?? '');
-  return '';
+  return raw && typeof raw === 'object' ? String(asRecord(raw).url ?? '') : '';
 }
 
-function splitStep(item: unknown): { keyword: string; value: unknown } | null {
-  const record = asRecord(item);
-  const keys = Object.keys(record).filter((key) => !META_KEYS.has(key));
-  if (keys.length === 0) return null;
-  return { keyword: keys[0], value: record[keys[0]] };
+function stepKeyword(record: Record<string, unknown>): string {
+  return Object.keys(record).find((key) => !STEP_META_KEYS.has(key)) ?? '';
 }
 
-/** 把一条 flow 项转成可编辑的结构。 */
-function toStep(item: unknown): ParsedStep | null {
-  const split = splitStep(item);
-  if (!split) return null;
+type StepLocation =
+  | { type: 'flow'; index: number }
+  | { type: 'nested-assert'; parentIndex: number; assertIndex: number; parentKeyword: string };
+
+export type StepDraft = {
+  index: number;
+  keyword: string;
+  value: string;
+  params: Record<string, unknown>;
+  kind: 'action' | 'assert';
+  parentIndex?: number | null;
+  raw?: Record<string, unknown>;
+  location?: StepLocation;
+};
+
+function toStep(item: unknown, location?: StepLocation): StepDraft | null {
   const record = asRecord(item);
+  const keyword = stepKeyword(record);
+  if (!keyword) return null;
+  const main = record[keyword];
   const params: Record<string, unknown> = {};
-  if (split.value && typeof split.value === 'object' && !Array.isArray(split.value)) {
-    Object.assign(params, split.value as Record<string, unknown>);
-  }
-  for (const [key, val] of Object.entries(record)) {
-    if (key !== split.keyword && !META_KEYS.has(key)) params[key] = val;
+  if (main && typeof main === 'object' && !Array.isArray(main)) Object.assign(params, main);
+  for (const [key, value] of Object.entries(record)) {
+    if (key !== keyword && key !== 'caseAssertList') params[key] = clone(value);
   }
   return {
     index: 0,
-    keyword: split.keyword,
-    value: split.value && typeof split.value === 'object' ? '' : String(split.value ?? ''),
+    keyword,
+    value: main && typeof main === 'object' ? '' : String(main ?? ''),
     params,
-    raw: record,
-    kind: isAssertKeyword(split.keyword) ? 'assert' : 'action',
+    kind: isAssertKeyword(keyword) ? 'assert' : 'action',
+    raw: clone(record),
+    location,
   };
 }
 
-/** 解析用例 YAML。断言保持独立步骤，额外标出它归属哪个动作，仅用于视觉缩进。 */
-export function parseCase(content: string): ParsedCase {
-  const root = asRecord(parseYaml(content));
-  const meta = normalizeMeta(root.meta);
-  const starter = asRecord(root.webStarter ?? root.tripStarter);
-  const tasks = Array.isArray(root.tasks) ? root.tasks : [];
-  const firstTask = asRecord(tasks[0]);
-  const flow = Array.isArray(firstTask.flow) ? (firstTask.flow as unknown[]) : [];
-
-  const steps: ParsedStep[] = [];
+function parseTask(item: unknown, taskIndex: number): ParsedTask {
+  const raw = asRecord(item);
+  const steps: StepDraft[] = [];
   let lastActionIndex = -1;
-
-  for (const item of flow) {
-    const step = toStep(item);
+  const flow = Array.isArray(raw.flow) ? raw.flow : [];
+  for (const [index, item] of flow.entries()) {
+    const step = toStep(item, { type: 'flow', index });
     if (!step) continue;
     step.index = steps.length;
-    if (step.kind === 'assert') {
-      step.parentIndex = lastActionIndex >= 0 ? lastActionIndex : null;
-    } else {
-      lastActionIndex = step.index;
-    }
+    if (step.kind === 'assert') step.parentIndex = lastActionIndex >= 0 ? lastActionIndex : null;
+    else lastActionIndex = step.index;
     steps.push(step);
+    // 兼容平台导出格式：断言挂在动作下时，读取 assertContext，而非把关键字误当成操作。
+    const parentKeyword = step.keyword;
+    const asserts = Array.isArray(step.raw?.caseAssertList) ? step.raw.caseAssertList : [];
+    for (const [assertIndex, nested] of asserts.entries()) {
+      const record = asRecord(nested);
+      const actualKeyword = Object.keys(record).find((key) => !STEP_META_KEYS.has(key) && isAssertKeyword(key)) ?? 'aiAssert';
+      const mainValue = record.assertContext ?? record.stepContext ?? record[actualKeyword] ?? '';
+      const params: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(record)) {
+        if (!['assertContext', 'stepContext', 'caseAssertList', actualKeyword].includes(key)) params[key] = clone(value);
+      }
+      steps.push({
+        index: steps.length,
+        keyword: actualKeyword,
+        value: String(mainValue ?? ''),
+        params,
+        kind: 'assert',
+        parentIndex: step.index,
+        raw: clone(record),
+        location: { type: 'nested-assert', parentIndex: index, assertIndex, parentKeyword },
+      });
+    }
   }
+  return { name: String(raw.name ?? `任务 ${taskIndex + 1}`), steps, raw: clone(raw) };
+}
 
+export function parseCase(content: string): ParsedCase {
+  const root = asRecord(parseYaml(content));
+  const metaEntries = Array.isArray(root.meta) ? root.meta.map(asRecord) : [];
+  const meta = normalizeMeta(root.meta);
+  const starterKey = Object.hasOwn(root, 'webStarter') ? 'webStarter' : 'tripStarter';
+  const starter = asRecord(root[starterKey]);
+  const tasks = (Array.isArray(root.tasks) ? root.tasks : []).map(parseTask);
+  const first = tasks[0] ?? { name: String(meta.name ?? ''), steps: [], raw: {} };
   return {
-    name: String(meta.name ?? firstTask.name ?? '未命名用例'),
+    name: String(meta.name ?? first.name ?? '未命名用例'),
     platform: String(meta.platform ?? 'Web'),
     aiModelName: String(meta.aiModelName ?? ''),
     goal: String(root.goal ?? ''),
     url: parseEntryUrl(starter),
     appId: meta.appId === undefined ? undefined : String(meta.appId),
-    steps,
+    steps: first.steps,
+    tasks,
     meta,
-    starter,
-    taskName: String(firstTask.name ?? meta.name ?? ''),
-    raw: root,
+    metaEntries: clone(metaEntries),
+    metaIsArray: Array.isArray(root.meta) || metaEntries.length === 0,
+    starter: clone(starter),
+    starterKey,
+    entryKey: Object.hasOwn(starter, 'entry_url') ? 'entry_url' : 'config_jump_url',
+    taskName: first.name,
+    raw: clone(root),
   };
 }
 
-export type StepDraft = {
-  keyword: string;
-  value: string;
-  params: Record<string, unknown>;
-  kind: 'action' | 'assert';
-  /** 断言归属的动作下标，仅用于渲染缩进 */
-  parentIndex?: number | null;
-};
-
-export function toDrafts(caseData: ParsedCase): StepDraft[] {
-  return caseData.steps.map((step) => ({
+export function toDrafts(caseData: ParsedCase, taskIndex = 0): StepDraft[] {
+  return (caseData.tasks[taskIndex]?.steps ?? caseData.steps).map((step) => ({
+    index: step.index,
     keyword: step.keyword,
     value: step.value,
-    params: { ...step.params },
+    params: clone(step.params),
     kind: step.kind,
     parentIndex: step.parentIndex ?? null,
+    raw: clone(step.raw),
+    location: step.location ? clone(step.location) : undefined,
   }));
 }
 
-export type BasicDraft = {
-  name: string;
-  url: string;
-  goal: string;
-  aiModelName: string;
-  platform: string;
-};
+export type BasicDraft = { name: string; url: string; goal: string; aiModelName: string; platform: string; taskName: string; taskNameEdited?: boolean };
 
-/** 把编辑后的结构写回 YAML；保持平铺顺序，meta 仍用数组形态。 */
-export function serializeCase(parsed: ParsedCase, drafts: StepDraft[], basic: BasicDraft): string {
-  const metaEntries: Record<string, unknown>[] = [{ name: basic.name }, { platform: basic.platform }];
-  if (basic.aiModelName) metaEntries.push({ aiModelName: basic.aiModelName });
-  if (parsed.appId) metaEntries.push({ appId: parsed.appId });
+function buildFlowItem(draft: StepDraft, previous: unknown): Record<string, unknown> {
+  const original = asRecord(previous);
+  // 从原始节点保留扩展字段，但明确删除所有旧参数（包括 _env、caseAssertList）。
+  // 已解析草稿包含这些字段时由后续逻辑写回；删除参数则不会被原文带回。
+  const item: Record<string, unknown> = {};
+  const oldKeyword = stepKeyword(original);
+  // 未被编辑器接管的扩展字段原样保留；普通参数以草稿为准，可真正删除。
+  for (const [key, value] of Object.entries(original)) {
+    if (STEP_META_KEYS.has(key) && key !== 'caseAssertList' && !Object.hasOwn(draft.params, key)) item[key] = clone(value);
+  }
+  const originalValue = original[draft.keyword];
+  item[draft.keyword] = draft.value === ''
+    ? (originalValue && typeof originalValue === 'object' && !Array.isArray(originalValue)
+      ? clone(originalValue)
+      : '')
+    : draft.value;
+  for (const [key, value] of Object.entries(draft.params)) item[key] = clone(value);
+  return item;
+}
 
-  const flow = drafts.map((draft) => {
-    const item: Record<string, unknown> = {};
-    // 值为空但有参数时，关键字给空对象，避免写出 `aiTap: {}` 之外的空串
-    item[draft.keyword] = draft.value === '' && Object.keys(draft.params).length > 0 ? {} : draft.value || '';
-    for (const [key, val] of Object.entries(draft.params)) {
-      if (val === undefined || val === '') continue;
-      item[key] = val;
+export function serializeCase(parsed: ParsedCase, draftsByTask: StepDraft[][], basic: BasicDraft): string {
+  const doc = clone(parsed.raw);
+  const setMeta = (target: Record<string, unknown>, key: string, value: unknown) => {
+    if (value) target[key] = value;
+    else delete target[key];
+  };
+  if (parsed.metaIsArray) {
+    const entries = clone(parsed.metaEntries);
+    for (const [key, value] of [['name', basic.name], ['platform', basic.platform], ['aiModelName', basic.aiModelName]] as const) {
+      const index = entries.findIndex((entry) => Object.hasOwn(entry, key));
+      if (index >= 0) setMeta(entries[index], key, value);
+      else if (value) entries.push({ [key]: value });
     }
-    return item;
+    doc.meta = entries;
+  } else {
+    const meta = clone(parsed.meta);
+    setMeta(meta, 'name', basic.name);
+    setMeta(meta, 'platform', basic.platform);
+    setMeta(meta, 'aiModelName', basic.aiModelName);
+    doc.meta = meta;
+  }
+  setMeta(doc, 'goal', basic.goal);
+
+  const starter = clone(parsed.starter);
+  const rawEntry = starter[parsed.entryKey];
+  let entry: Record<string, unknown> = {};
+  if (rawEntry && typeof rawEntry === 'object') entry = asRecord(rawEntry);
+  else if (typeof rawEntry === 'string' && rawEntry.trim().startsWith('{')) {
+    try { entry = asRecord(JSON.parse(rawEntry)); } catch { /* 非法原文只替换可编辑的 URL */ }
+  }
+  starter[parsed.entryKey] = JSON.stringify({ ...entry, url: basic.url });
+  doc[parsed.starterKey] = starter;
+
+  doc.tasks = draftsByTask.map((drafts, taskIndex) => {
+    const original = clone(parsed.tasks[taskIndex]?.raw ?? {});
+    if (taskIndex === 0 && basic.taskNameEdited) original.name = basic.taskName || basic.name;
+    const oldFlow = Array.isArray(original.flow) ? original.flow : [];
+    const nextFlow: Record<string, unknown>[] = [];
+    let currentParent: Record<string, unknown> | null = null;
+    for (const draft of drafts) {
+      const location = draft.location;
+      const oldIndex = location?.type === 'flow' ? location.index : location?.type === 'nested-assert' ? location.parentIndex : -1;
+      const item = buildFlowItem(draft, oldFlow[oldIndex]);
+      if (draft.kind === 'assert' && currentParent && location?.type === 'nested-assert') {
+        const list = Array.isArray(currentParent.caseAssertList) ? currentParent.caseAssertList as unknown[] : [];
+        const raw: Record<string, unknown> = { ...item };
+        delete raw[draft.keyword];
+        delete raw.assertContext;
+        raw.assertContext = draft.value;
+        delete raw.stepContext;
+        list.push(raw);
+        currentParent.caseAssertList = list;
+        continue;
+      }
+      nextFlow.push(item);
+      currentParent = draft.kind === 'action' ? item : null;
+    }
+    original.flow = nextFlow;
+    return original;
   });
-
-  const doc: Record<string, unknown> = { meta: metaEntries };
-  if (basic.goal) doc.goal = basic.goal;
-
-  const starter: Record<string, unknown> = { ...parsed.starter };
-  delete starter.config_jump_url;
-  starter.entry_url = JSON.stringify({ url: basic.url });
-  doc.webStarter = starter;
-
-  doc.tasks = [{ name: parsed.taskName || basic.name, flow }];
   return stringifyYaml(doc, { lineWidth: 0 });
 }
 
-/** 从草稿反推基础信息，供 dirty 比较使用。 */
-export function basicOf(caseData: ParsedCase): BasicDraft {
-  return {
-    name: caseData.name,
-    url: caseData.url,
-    goal: caseData.goal,
-    aiModelName: caseData.aiModelName,
-    platform: caseData.platform,
-  };
+export function basicOf(caseData: ParsedCase, taskIndex = 0): BasicDraft {
+  return { name: caseData.name, url: caseData.url, goal: caseData.goal, aiModelName: caseData.aiModelName, platform: caseData.platform || 'Web', taskName: caseData.tasks[taskIndex]?.name ?? caseData.taskName };
+}
+
+export function countSteps(drafts: StepDraft[]): { actions: number; asserts: number } {
+  return { actions: drafts.filter((draft) => draft.kind === 'action').length, asserts: drafts.filter((draft) => draft.kind === 'assert').length };
 }

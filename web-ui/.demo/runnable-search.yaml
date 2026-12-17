@@ -1,0 +1,24 @@
+meta:
+  - name: 酒店搜索（可运行）
+  - platform: Web
+  - aiModelName: qwen3-vl-plus
+goal: 在本地演示页面搜索上海酒店，并校验结果数量和成功提示。
+webStarter:
+  entry_url: '{"url":"http://127.0.0.1:5320/demo/"}'
+  viewportWidth: 1280
+  viewportHeight: 800
+tasks:
+  - name: 酒店搜索
+    flow:
+      - aiInput: 上海
+        locate: "#city"
+      - aiTap: 点击搜索酒店
+        xpath: "#search"
+      - aiWaitFor: 等待结果列表
+        xpath: "#results .hotel-card"
+        timeout: 5000
+      - aiAssert: 搜索结果至少两家：min:2
+        xpath: "#results .hotel-card"
+        errorMessage: 搜索结果少于两家
+      - aiAssert: 页面显示搜索成功提示：text:已找到上海的酒店
+        xpath: "#message"
