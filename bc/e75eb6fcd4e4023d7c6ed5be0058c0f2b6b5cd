@@ -1,0 +1,157 @@
+web-ui/src/components/ReportView.tsx
+  s_1f645c40dd34ab::t_2bbd3d379300c6 42
+  s_1f645c40dd34ab::t_b7a32a85f63ac1 7,13-15
+  s_1f645c40dd34ab::t_4fadd9a59e90e1 3
+  s_1f645c40dd34ab::t_68bf89674790b0 35
+  s_1f645c40dd34ab::t_01465cd4fdf5cb 1-2,8,16,19-21,23-25,28-30,32,34,37,41,43-45
+  s_1f645c40dd34ab::t_1525a9733b7be0 36
+web-ui/src/components/CaseDetail.tsx
+  s_1f645c40dd34ab::t_8c49eadbf8845e 76
+  s_1f645c40dd34ab::t_e32f1a6f4e4ae3 2-3
+  s_1f645c40dd34ab::t_6e2a4fcad3063b 1,5-6,8,13,19-20,22,24,29,32-33,35-40,43-44,47,50-51,56-60,62-65,67-75,77-80,83-85
+  s_1f645c40dd34ab::t_182ddd4f47e107 48
+  s_1f645c40dd34ab::t_7e313555907d3a 53
+  s_1f645c40dd34ab::t_53372c4f139a76 52
+web-ui/package.json
+  s_1f645c40dd34ab::t_57a32751cbee65 18
+web-ui/.demo/runnable-search.yaml
+  s_1f645c40dd34ab::t_dcf186e17a3d65 1-24
+web-ui/.demo/site/index.html
+  s_1f645c40dd34ab::t_ff80bac55bb1eb 1-30
+tests/case-workspace.test.ts
+  s_1f645c40dd34ab::t_f09daf0c266ea0 20-21
+  s_1f645c40dd34ab::t_353eaf6b4cab58 36
+  s_1f645c40dd34ab::t_b542d73c795e7b 3
+  s_1f645c40dd34ab::t_49f258cfa5680a 23-24,26-29
+  s_1f645c40dd34ab::t_b843b3feeb04d3 44
+  s_1f645c40dd34ab::t_1c83aa0114ca7d 1-2,4-19,22,30-35,37-40,42-43,45-51,63-78,80-83
+  s_1f645c40dd34ab::t_5b8c9cdb7e8521 52,55,57-62
+  s_1f645c40dd34ab::t_1fd87d01daaefa 41
+  s_1f645c40dd34ab::t_c99305846cb39c 53-54,56
+  s_1f645c40dd34ab::t_876509223768e8 79
+  s_1f645c40dd34ab::t_1757bafcca0f7d 25
+web-ui/src/components/StepEditDrawer.tsx
+  s_1f645c40dd34ab::t_3218d3172d22e6 57
+  s_1f645c40dd34ab::t_92b4159d41e177 6-8,10,13,15,20-23,27-28,30,34-44,50-51,53-54,56,59-60,62-66,68
+  s_1f645c40dd34ab::t_2f285b9371d735 46
+web-ui/src/api/client.ts
+  s_1f645c40dd34ab::t_b0885f0d5d46c9 1
+  s_1f645c40dd34ab::t_8cbf974664045d 10-13
+  s_1f645c40dd34ab::t_07d9a53425d29d 8
+  s_1f645c40dd34ab::t_ebb446ccbfbec7 26
+web-ui/src/styles/app.scss
+  s_1f645c40dd34ab::t_773ff8846f8ad1 3-40,42,45-72,74-120,122-124,127-142
+  s_1f645c40dd34ab::t_0b51772c578877 73
+  s_1f645c40dd34ab::t_2564229055ffb3 41
+  s_1f645c40dd34ab::t_0c229d9df2e467 43-44
+  s_1f645c40dd34ab::t_f615d04c826e36 125-126
+  s_1f645c40dd34ab::t_2c167a3074444a 121
+web-ui/src/components/CaseList.tsx
+  s_1f645c40dd34ab::t_f5ae5fcbbc20df 1-2,4,8-9,14,19-20,23,25,29,35-38,41-47,50-71,74
+web-ui/src/main.tsx
+  s_1f645c40dd34ab::t_7b2b24df408dea 3
+  s_1f645c40dd34ab::t_b33191c3286690 23
+web-ui/README.md
+  s_1f645c40dd34ab::t_c429ae8cbce15f 3
+  s_1f645c40dd34ab::t_b628cb3c255a61 67
+  s_1f645c40dd34ab::t_01a13aadd827e9 40-45,47-49
+  s_1f645c40dd34ab::t_f0af15fde8a92e 79-81
+  s_1f645c40dd34ab::t_0de8a117b04602 59-60
+README.md
+  s_1f645c40dd34ab::t_e9cbd9d130d0c7 36
+web-ui/src/lib/case-yaml.ts
+  s_1f645c40dd34ab::t_41ad760ba6fb6b 203-208
+  s_1f645c40dd34ab::t_732e94ba8eea7d 4,6,14,29-30,34,37-38,41-45,47-56,58-60,62,68-69,71,73,81-83,89-93,110,117,119,137,152,157-158,174-176,180-183,186-189,194-196,199,214-220,232-235,246
+  s_1f645c40dd34ab::t_b05595942ec1b3 64
+  s_1f645c40dd34ab::t_5d01127d48978f 79
+  s_1f645c40dd34ab::t_d9b8752f3f5f97 9-10,63,72,77-78,86-87,112-113,115-116,118,120-122,124,130-131,133-136,138-139,143-144,148,151,178-179,184-185,191-193,197-198,200-202,209-212,236,241,243-245
+  s_1f645c40dd34ab::t_534fa2e6f037ef 46
+  s_1f645c40dd34ab::t_74b35b0a2ff29d 166
+  s_1f645c40dd34ab::t_84ec4516f597be 145
+  s_1f645c40dd34ab::t_ef01c136af3cd9 156
+  s_1f645c40dd34ab::t_e3e9e8590497e0 213
+  s_1f645c40dd34ab::t_a2dcf522aa51b1 168-171,173
+  s_1f645c40dd34ab::t_78301a57d22941 2
+  s_1f645c40dd34ab::t_f4b5b9eecf1344 221
+  s_1f645c40dd34ab::t_bdb7ddf39efba2 222-224,226-231
+  s_1f645c40dd34ab::t_ce00a43df3c05f 225
+  s_1f645c40dd34ab::t_7cba0458cdd582 164-165,167
+  s_1f645c40dd34ab::t_96654f9e61b7ed 96-109
+  s_1f645c40dd34ab::t_3bc41dcc80af3c 242
+  s_1f645c40dd34ab::t_e01443c420c0f2 159-163
+  s_1f645c40dd34ab::t_c8695443193ac4 172
+  s_1f645c40dd34ab::t_b4be5d5b70d06c 94
+  s_1f645c40dd34ab::t_b41fda42f1c21f 18,21
+  s_1f645c40dd34ab::t_907c8773cbbe72 95
+web-ui/src/components/StepsTable.tsx
+  s_1f645c40dd34ab::t_82ed084ea39a73 1,17,20-23,28,32,36,38-49
+mcp-server/src/runtime/executor.ts
+  s_1f645c40dd34ab::t_8b0a8a06a22cab 339-340
+  s_1f645c40dd34ab::t_0e11c458ada288 132
+  s_1f645c40dd34ab::t_9e02d323e22008 65
+  s_1f645c40dd34ab::t_c6ac07aedc441a 86-87,89,91-92,94,96,98-105
+  s_1f645c40dd34ab::t_f23d191ad948f9 90
+  s_1f645c40dd34ab::t_7ad375bf40bc11 122-123
+.gitignore
+  s_1f645c40dd34ab::t_2332e7f589e9d6 12
+mcp-server/src/server/case-server.ts
+  s_1f645c40dd34ab::t_6ee8c58960a71c 124,126-127,130
+  s_1f645c40dd34ab::t_a0044683e02057 78-96,98-101
+  s_1f645c40dd34ab::t_c56a772f5ed515 16-19
+  s_1f645c40dd34ab::t_502f75e9da0aa0 151-168
+  s_1f645c40dd34ab::t_fe4b5305309bff 267-273
+  s_1f645c40dd34ab::t_4d09551bbe2197 207
+  s_1f645c40dd34ab::t_9d8db5e1a37a1e 15
+  s_1f645c40dd34ab::t_42ad7f16371aa1 71,73-77
+  s_1f645c40dd34ab::t_c05800f3a5c4fd 72
+  s_1f645c40dd34ab::t_409e9a1915a10e 208-212
+  s_1f645c40dd34ab::t_bf94db6239c130 181-182,185-186
+  s_1f645c40dd34ab::t_58bedb9a7b9d13 174-176,178-180,183-184,187-190,194-200,204-206,213-218,222,227-229,234-240
+  s_1f645c40dd34ab::t_dc4dfe5fb587b8 104
+  s_1f645c40dd34ab::t_89a7f0cdc20f4e 177
+  s_1f645c40dd34ab::t_e720f07c2ffa45 299,301
+  s_1f645c40dd34ab::t_c1c16bdd2a6c82 191-193,201-203
+  s_1f645c40dd34ab::t_6099d98cf4b318 97
+web-ui/src/App.tsx
+  s_1f645c40dd34ab::t_8701de1d572a2f 37
+  s_1f645c40dd34ab::t_cc88c7a46bf53f 5,13,16,19-20,22,24-25,29,33-34,40,45,47-58,60-62,66,69-79,82-84,86,88,96-98,103,106-109,111,117-120,122-123,128,130-132,150
+  s_1f645c40dd34ab::t_6da31fe322fb03 39
+  s_1f645c40dd34ab::t_3c782e7124ef11 133
+  s_1f645c40dd34ab::t_53441b1ecbcf79 35-36
+  s_1f645c40dd34ab::t_7e93ec841f45dc 110
+  s_1f645c40dd34ab::t_eff8dacf3c5473 28
+  s_1f645c40dd34ab::t_b3b04c31b635fc 2
+  s_1f645c40dd34ab::t_1efba461f30ae6 136-149
+  s_1f645c40dd34ab::t_b724d879a6eacf 112
+  s_1f645c40dd34ab::t_76fd8d531c6fbb 87
+  s_1f645c40dd34ab::t_3a368772f18be9 100-101
+  s_1f645c40dd34ab::t_8a45811ec782e9 113-116
+  s_1f645c40dd34ab::t_ad1e3739713c02 59
+  s_1f645c40dd34ab::t_73a257969a37da 121
+  s_1f645c40dd34ab::t_e99bb6a098eaca 126
+  s_1f645c40dd34ab::t_f1efaf04a6d83e 151
+web-ui/.demo/hotel-search.yaml
+  s_1f645c40dd34ab::t_e18d8992dfa056 8,17,19,21-29,36,39-52
+  s_1f645c40dd34ab::t_ee98b6955ea194 35,37
+  s_1f645c40dd34ab::t_13bb7de6387243 2,5,7,9,11-12,15-16,30-34,38,53
+web-ui/src/api/types.ts
+  s_1f645c40dd34ab::t_3300f15485b68d 52
+  s_1f645c40dd34ab::t_fbc0ffe563697a 6-8,26-32,36,38-39,53-57,69,71-72,74-75,79-102
+  s_1f645c40dd34ab::t_cd8f2282abea4c 49-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.56-trip",
+  "base_commit_sha": "bce75eb6fcd4e4023d7c6ed5be0058c0f2b6b5cd",
+  "prompts": {},
+  "sessions": {
+    "s_1f645c40dd34ab": {
+      "agent_id": {
+        "tool": "iclaw",
+        "id": "2b29b5b0",
+        "model": "unknown"
+      },
+      "human_author": "Jin Xu （徐缙） <1541742536@qq.com>"
+    }
+  }
+}
